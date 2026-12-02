@@ -11,7 +11,8 @@ which tags every drawing with the artist's country.
 - [x] **Part 1** — data: download, map countries to regions, balance, render, split
 - [x] **Part 2** — train an initial CNN, compare with simple baselines
 - [x] Drawing UI (simple version)
-- [ ] **Part 3** — partial drawings, compare training approaches
+- [x] **Part 3a** — partial drawings: accuracy vs. % complete, complete-only vs. mixed training
+- [ ] **Part 3b** — per-object vs. combined training
 - [ ] Paper, lightning talk, demo
 
 ## Setup
@@ -84,10 +85,25 @@ A separate small CNN recognizes **what** is drawn (10 objects), used by the UI:
 .venv/bin/python -m src.train --model small --target object
 ```
 
+## Partial drawings (Part 3)
+
+How well does the region CNN guess before a drawing is finished? A partial drawing is
+the first 25 / 50 / 75 / 100% of its points in drawing order, re-scaled to fill the box
+(the same thing the app does while someone is drawing; `render(strokes, fraction=...)`).
+We compare the deep CNN trained on complete drawings with one trained on mixed
+drawings (each training drawing at a random 25/50/75/100%).
+
+```bash
+.venv/bin/python -m src.partial render                  # partial test set + mixed training images
+.venv/bin/python -m src.train --model deep --data mixed # deep CNN on mixed drawings
+.venv/bin/python -m src.partial evaluate                # -> results/PARTIAL.md, accuracy_vs_completeness.png
+```
+
 ## Results
 
 See [`results/RESULTS.md`](results/RESULTS.md) for the full tables and
-`results/confusion_matrix.png` for the confusion matrix.
+`results/confusion_matrix.png` for the confusion matrix. Partial drawings:
+[`results/PARTIAL.md`](results/PARTIAL.md) and `results/accuracy_vs_completeness.png`.
 
 ## Files
 
@@ -102,6 +118,7 @@ See [`results/RESULTS.md`](results/RESULTS.md) for the full tables and
 | `src/model.py` | CNN |
 | `src/train.py` | Training loop |
 | `src/evaluate.py` | Baselines, test metrics, confusion matrix |
+| `src/partial.py` | Partial drawings: render them, accuracy vs. % complete |
 | `app/server.py` | FastAPI: page, `/predict`, `/metrics` |
 | `app/index.html` | Canvas and live prediction (plain HTML/CSS/JS) |
 

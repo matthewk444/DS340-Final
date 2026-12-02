@@ -6,9 +6,11 @@ DATA_DIR = ROOT / "data"
 RESULTS_DIR = ROOT / "results"
 
 
-def model_path(name, target="region"):
-    """Checkpoint path. Region models: cnn_<name>.pt, object models: cnn_<name>_object.pt."""
-    return RESULTS_DIR / (f"cnn_{name}.pt" if target == "region" else f"cnn_{name}_{target}.pt")
+def model_path(name, target="region", data="complete"):
+    """Checkpoint path. Region models: cnn_<name>.pt, object models: cnn_<name>_object.pt.
+    Models trained on mixed partial + complete drawings get a _mixed suffix."""
+    stem = f"cnn_{name}" if target == "region" else f"cnn_{name}_{target}"
+    return RESULTS_DIR / (stem + ("_mixed" if data == "mixed" else "") + ".pt")
 
 
 # Objects whose drawing style plausibly differs between countries.

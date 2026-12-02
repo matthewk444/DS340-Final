@@ -23,8 +23,9 @@ from .regions import REGIONS
 from .render import render
 
 
-def main():
-    rng = np.random.default_rng(SEED)
+def select(rng):
+    """Pick the balanced sample. For the same rng seed this always returns the same
+    drawings in the same order (src.partial relies on this to get the strokes back)."""
     drawings, regions, objects = [], [], []
 
     print(f"{'object':14s}" + "".join(f"{r[:9]:>10s}" for r in REGIONS) + "   kept/region")
@@ -39,9 +40,12 @@ def main():
                 drawings.append(items[i]["strokes"])
                 regions.append(r)
                 objects.append(obj_id)
+    return drawings, np.array(regions, np.int64), np.array(objects, np.int64)
 
-    regions = np.array(regions, np.int64)
-    objects = np.array(objects, np.int64)
+
+def main():
+    rng = np.random.default_rng(SEED)
+    drawings, regions, objects = select(rng)
     N = len(drawings)
     print(f"\nTotal: {N} drawings ({N // len(REGIONS)} per region)")
 

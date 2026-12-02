@@ -4,13 +4,15 @@ Same training loop as in class: Adam + cross-entropy, print the training and
 validation loss/accuracy every epoch, early stopping on the validation loss
 (patience 3), and a plot of the training and validation loss.
 
-Saves the best model (lowest validation loss) to results/cnn_<model>.pt,
+Saves the best model (lowest validation loss) to results/cnn_<model>.pt
+(cnn_<model>_mixed.pt with --data mixed),
 the per-epoch numbers to results/history_<model>_<target>.json and the loss
 plot to results/loss_<model>_<target>.png.
 
 Run:  python -m src.train --model small
       python -m src.train --model deep
       python -m src.train --model small --target object   # what is drawn
+      python -m src.train --model deep --data mixed       # partial + complete drawings
 """
 import argparse
 import json
@@ -66,16 +68,19 @@ def main():
     parser.add_argument("--model", choices=MODELS, default="deep")
     parser.add_argument("--target", choices=["region", "object"], default="region")
     parser.add_argument("--epochs", type=int, default=15)
+    # mixed: each drawing at a random 25/50/75/100% complete (run src.partial render first)
+    parser.add_argument("--data", choices=["complete", "mixed"], default="complete")
     args = parser.parse_args()
 
     torch.manual_seed(SEED)  # same starting weights every run
-    train_loader, val_loader, _, mean, std = get_loaders(args.target)
+    images_file = "images_mixed.npy" if args.data == "mixed" else "images.npy"
+    train_loader, val_loader, _, mean, std = get_loaders(args.target, images_file=images_file)
     n_classes = len(REGIONS) if args.target == "region" else len(CATEGORIES)
 
     model = MODELS[args.model](n_classes).to(device)
     criterion = nn.CrossEntropyLoss()
     optimizer = optim.Adam(model.parameters(), lr=0.001)
-    print(f"model={args.model}  target={args.target}  device={device}  "
+    print(f"model={args.model}  target={args.target}  data={args.data}  device={device}  "
           f"params={sum(p.numel() for p in model.parameters()):,}")
 
     train_losses = []
@@ -123,7 +128,7 @@ def main():
             wait = 0
             # mean and std are saved too, so the app can normalize new drawings the same way
             torch.save({"model": model.state_dict(), "mean": mean, "std": std},
-                       model_path(args.model, args.target))
+                       model_path(args.model, args.target, args.data))
         else:
             wait += 1
 
@@ -134,7 +139,7 @@ def main():
     print("Highest validation accuracy:", round(max(val_accuracies) * 100, 2), "%")
 
     # Save the per-epoch numbers and the loss plot to results/
-    name = f"{args.model}_{args.target}"
+    name = f"{args.model}_{args.target}" + ("_mixed" if args.data == "mixed" else "")
     history = [{"epoch": i + 1, "train_loss": tl, "val_loss": vl, "val_acc": va}
                for i, (tl, vl, va) in enumerate(zip(train_losses, val_losses, val_accuracies))]
     (RESULTS_DIR / f"history_{name}.json").write_text(json.dumps(history, indent=2))

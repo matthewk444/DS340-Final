@@ -31,6 +31,9 @@ Goal: train a CNN to predict which **world region** someone is from based on the
 .venv/bin/python -m src.train --model deep              # region CNN (also: --model small)
 .venv/bin/python -m src.train --model small --target object   # what is drawn
 .venv/bin/python -m src.evaluate                        # baselines + test metrics -> results/RESULTS.md
+.venv/bin/python -m src.partial render                  # partial test set + data/images_mixed.npy
+.venv/bin/python -m src.train --model deep --data mixed # deep CNN on mixed partial + complete
+.venv/bin/python -m src.partial evaluate                # -> results/PARTIAL.md + chart
 .venv/bin/python -m uvicorn app.server:app --port 8340  # drawing UI at http://localhost:8340
 ```
 
@@ -55,6 +58,7 @@ Port 8000 is taken by another project on this Mac; the app uses **8340**.
 | Variation: smaller vs. deeper CNN | Done |
 | Drawing UI with live predictions | Done: predicted region + % confidence, region bars, "looks like" object guess |
 | Extra: object recognition CNN | Done: 93.0% test accuracy (10 objects) |
+| Part 3: partial drawings, complete vs. mixed training | Done (Dec 2), see below |
 
 Region results (test set, 12,276 drawings, chance 11.1%):
 
@@ -72,37 +76,88 @@ Region results (test set, 12,276 drawings, chance 11.1%):
   object 93% vs 97%): no batch norm, early stopping at epoch 6–9. Small CNN has 3.7M params
   (almost all in fc1) and overfits from epoch ~4.
 
-### Not done yet (proposal Part 3, planned Nov 18–27)
-1. Partial drawings: images at 25 / 50 / 75 / 100% complete.
-2. Accuracy vs. completeness on the test set.
-3. Training on complete-only vs. mixed partial + complete drawings.
-4. Per-object vs. combined training.
+Partial drawings (Part 3, `results/PARTIAL.md`, `accuracy_vs_completeness.png`): first X% of
+points in drawing order, re-scaled to fill the box like the app (`render(..., fraction=)`).
+Deep CNN, test accuracy (chance 11.1%; std. error about ±0.3 pt):
 
-Then paper, lightning talk, demo (Dec 4–8).
+| Trained on | 25% | 50% | 75% | 100% |
+|---|---|---|---|---|
+| complete only (`cnn_deep.pt`) | 12.1% | 13.7% | 15.0% | 17.0% |
+| mixed, each drawing at a random 25/50/75/100% (`cnn_deep_mixed.pt`) | 14.1% | 15.8% | 16.1% | 15.7% |
+
+- The mixed model is better on unfinished drawings (+1–2 pt) and worse on complete ones (−1.3 pt).
+  Only a quarter of its training drawings were complete; best validation loss at epoch 7.
+- "X% of points" is not exactly X% of the ink (simplified strokes aren't evenly spaced).
+- The app still uses `cnn_deep.pt`. Using the mixed model instead (better while drawing) is an open choice.
+
+### Not done yet
+- Per-object vs. combined training (proposal Part 3, last item).
+- Paper, lightning talk, demo (Dec 4–8).
 
 ## Next steps (priority order)
 
-1. **Partial-drawing experiment (must do: core proposal item).**
-   - Add a `fraction` argument to `render()`: keep the first X% of points in drawing order.
-   - Evaluate the current deep model on the test set at 25/50/75/100% (no retraining).
-   - Train a deep model on mixed data (each training drawing at a random fraction of
-     25/50/75/100%) and compare it to the complete-only model at each fraction.
-   - Output: table + line chart (accuracy vs. % complete, one line per training method).
-     This is the paper's main figure.
-2. **Per-object vs. combined.** Train a region model on power outlet only (~9k drawings) and
+1. **Per-object vs. combined.** Train a region model on power outlet only (~9k drawings) and
    compare with the combined model on power outlet test drawings.
-3. **Optional model improvements:** batch norm after each conv (earlier version gained ~1 pt);
+2. **Optional model improvements:** batch norm after each conv (earlier version gained ~1 pt);
    learning-rate decay; more objects (20 objects ≈ 2× data, the biggest likely gain, ~1.5 h
    training). More objects for the "looks like" model only (e.g. 50) was also discussed.
-4. **Optional demo idea:** combine several doodles from one user by multiplying their region
+3. **Optional demo idea:** combine several doodles from one user by multiplying their region
    probabilities. An earlier prototype's simulation went from ~24% (1 doodle) to ~47% (6).
+4. **Experiments with other models:** compare our CNN with pretrained ResNet-18 / a sketch
+   BEiT model. See the section below.
 
-Suggested schedule: Dec 2–3 steps 1–2; Dec 4 optional tweaks, then freeze results;
+Suggested schedule: Dec 2–3 step 1; Dec 4 optional tweaks, then freeze results;
 Dec 4–8 paper, talk, demo rehearsal.
 
+## Experiments with other models (pretrained, transfer learning)
+
+Status: **planned, not started** (discussed Dec 2). Bonus experiment, not in the proposal.
+Plan it and get Matthew's OK before building.
+
+**Question:** no pretrained model predicts *region* from doodles; all available ones were
+trained to recognize *objects*. So this is transfer learning, and it asks: do features
+learned for *what* is drawn help with *who* drew it, or does object training throw away
+the drawing-style details we need? Either answer is a finding for the paper.
+
+**Candidate models**
+
+| Model | Pretrained on | Verdict |
+|---|---|---|
+| ResNet-18 (`torchvision.models.resnet18(weights="DEFAULT")`) | ImageNet photos | **Use first.** 11M params, easy to fine-tune at 64×64 on this Mac. |
+| `kmewhort/beit-sketch-classifier` (Hugging Face, Apache-2.0) | ~10% of Quick Draw, object recognition (~81% on its eval set) | **Use second** if time. 86M params, 224×224 RGB input: only practical as a frozen feature extractor on a subset. Loads with `AutoImageProcessor` / `AutoModelForImageClassification`. |
+| `WinKawaks/SketchXAI-Base-QuickDraw30` | Quick Draw (apparently 30 classes) | Skip: needs a nonstandard model class (`ViTForSketchClassification`), thin model card. |
+| google_sketcher (cited in proposal) | Quick Draw, 345 classes | Skip: 2018 TensorFlow/Keras, needs conversion. Mention as related work. |
+| CLIP zero-shot ("a drawing by someone from Japan") | Image–text pairs | Skip: likely near chance. |
+
+**Planned comparison** (same 9 regions, same 12,276-drawing test set, same metrics):
+
+1. Our deep CNN from scratch: already done, 17.0%.
+2. ResNet-18 frozen + logistic regression: extract ImageNet features once, fit a classifier. Cheap.
+3. ResNet-18 fine-tuned (standard transfer learning): ~30–60 min.
+4. BEiT sketch model frozen + logistic regression, on a subset (e.g. 20k training drawings), if time.
+
+Output: one table (from scratch vs. pretrained on photos vs. pretrained on sketches).
+Expectation: fine-tuned ResNet-18 near our CNN, maybe slightly above.
+
+**Implementation notes**
+- Put it in a new `src/pretrained.py`; don't change the existing training files.
+- Grayscale → 3 channels (repeat the channel) and use ImageNet mean/std normalization for
+  ResNet-18; BEiT needs 224×224 input via its own image processor.
+- Watch the 8 GB RAM: extract features in batches, keep images uint8 until each batch.
+- Needs `transformers` installed for BEiT only.
+- Priority: after per-object vs. combined; ResNet-18 (steps 2–3) first, BEiT only if time.
+
+Sources: https://huggingface.co/kmewhort/beit-sketch-classifier,
+https://huggingface.co/WinKawaks/SketchXAI-Base-QuickDraw30,
+https://github.com/coder-drinker/google_sketcher (fork of the cited repo),
+https://arxiv.org/pdf/1910.06038v2.pdf (linear probes on QuickDraw),
+https://ar5iv.arxiv.org/html/1502.00254 (ImageNet CNN features on sketches).
+
+## Results for the paper
+
 Already in `results/` for the paper: loss curves (`loss_*.png`), confusion matrix,
-sample drawings (`samples.png`), `RESULTS.md`, `metrics.json`. Missing: the
-accuracy-vs-completeness chart.
+sample drawings (`samples.png`), `RESULTS.md`, `metrics.json`, and for Part 3
+`accuracy_vs_completeness.png` (main figure), `partial_samples.png`, `PARTIAL.md`, `partial.json`.
 
 ## Code sources (must be disclosed in the paper)
 

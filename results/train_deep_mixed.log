@@ -1,0 +1,33 @@
+model=deep  target=region  data=mixed  device=mps  params=454,025
+Epoch: 1
+Training loss: 2.1966  Training accuracy: 11.69 %
+Validation loss: 2.1935  Validation accuracy: 12.25 %
+Epoch: 2
+Training loss: 2.1906  Training accuracy: 12.7 %
+Validation loss: 2.1861  Validation accuracy: 13.57 %
+Epoch: 3
+Training loss: 2.1844  Training accuracy: 13.4 %
+Validation loss: 2.1799  Validation accuracy: 14.04 %
+Epoch: 4
+Training loss: 2.1784  Training accuracy: 14.1 %
+Validation loss: 2.1743  Validation accuracy: 15.0 %
+Epoch: 5
+Training loss: 2.1726  Training accuracy: 14.72 %
+Validation loss: 2.1702  Validation accuracy: 15.3 %
+Epoch: 6
+Training loss: 2.1668  Training accuracy: 15.13 %
+Validation loss: 2.1669  Validation accuracy: 15.4 %
+Epoch: 7
+Training loss: 2.1605  Training accuracy: 15.65 %
+Validation loss: 2.1662  Validation accuracy: 16.01 %
+Epoch: 8
+Training loss: 2.1524  Training accuracy: 16.0 %
+Validation loss: 2.1666  Validation accuracy: 15.8 %
+Epoch: 9
+Training loss: 2.1428  Training accuracy: 16.72 %
+Validation loss: 2.1718  Validation accuracy: 15.63 %
+Epoch: 10
+Training loss: 2.1314  Training accuracy: 17.41 %
+Validation loss: 2.1759  Validation accuracy: 15.6 %
+Early stopping
+Highest validation accuracy: 16.01 %

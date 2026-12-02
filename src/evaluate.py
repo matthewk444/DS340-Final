@@ -42,10 +42,11 @@ def small_pixels(images, idx):
 
 
 @torch.no_grad()
-def cnn_predict(name, images, labels, idx, target="region"):
+def cnn_predict(name, images, labels, idx, target="region", data="complete"):
+    """Class probabilities of a trained CNN for images[idx] (data: "complete" or "mixed" model)."""
     dev = device
     n_classes = len(REGIONS) if target == "region" else len(CATEGORIES)
-    checkpoint = torch.load(model_path(name, target), map_location=dev)
+    checkpoint = torch.load(model_path(name, target, data), map_location=dev)
     model = MODELS[name](n_classes).to(dev)
     model.load_state_dict(checkpoint["model"])
     model.eval()
@@ -137,7 +138,7 @@ def main():
             f"Test accuracy: **{metrics['object_cnn']['accuracy']:.1%}** "
             f"over {len(CATEGORIES)} objects (chance = {1 / len(CATEGORIES):.0%}).",
         ]
-    # metrics.json feeds the dashboard; RESULTS.md below is the readable version
+    # metrics.json has every number; RESULTS.md below is the readable version
     (RESULTS_DIR / "metrics.json").write_text(json.dumps(metrics, indent=2))
 
     names = list(cnns)

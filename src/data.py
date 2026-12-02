@@ -10,9 +10,9 @@ from torch.utils.data import DataLoader, TensorDataset
 from .config import DATA_DIR
 
 
-def load():
+def load(images_file="images.npy"):
     """All images (memory-mapped, so they are only read from disk when used) and the labels/splits."""
-    images = np.load(DATA_DIR / "images.npy", mmap_mode="r")
+    images = np.load(DATA_DIR / images_file, mmap_mode="r")
     meta = dict(np.load(DATA_DIR / "meta.npz"))
     return images, meta
 
@@ -25,14 +25,16 @@ def to_tensors(images, labels, idx):
     return x, y
 
 
-def get_loaders(target="region", batch_size=64):
+def get_loaders(target="region", batch_size=64, images_file="images.npy"):
     """Train / val / test DataLoaders, normalized with the training mean and std.
 
     target: "region" (where the drawer is from) or "object" (what was drawn).
+    images_file: "images.npy" (complete drawings) or "images_mixed.npy" (each drawing
+    at a random 25/50/75/100% complete, made by src.partial).
     Returns (train_loader, val_loader, test_loader, mean, std). Keep mean and std:
     any new drawing has to be normalized the same way before the model sees it.
     """
-    images, meta = load()
+    images, meta = load(images_file)
     labels = meta[target]
 
     X_train, y_train = to_tensors(images, labels, meta["train"])
