@@ -1,0 +1,53 @@
+object         North Ame Latin Ame Western E Eastern E Middle Ea South Asi East Asia Southeast   Oceania   kept/region
+house               2000      2000      2000      2000      2000      1071      2000      2000      2000   1071
+power outlet        2000      2000      2000      2000      2000      1047      2000      2000      2000   1047
+bread               2000      2000      2000      2000      2000      1048      2000      2000      2000   1048
+mailbox             2000      2000      2000      2000      2000       913      2000      2000      2000   913
+bus                 2000      2000      2000      2000      2000      1665      2000      2000      2000   1665
+car                 2000      2000      2000      2000      2000      1686      2000      2000      2000   1686
+tree                2000      2000      2000      2000      2000      1489      2000      2000      2000   1489
+cup                 2000      2000      2000      2000      2000      1313      2000      2000      2000   1313
+chair               2000      2000      2000      2000      2000      1909      2000      2000      2000   1909
+face                2000      2000      2000      2000      2000      1499      2000      2000      2000   1499
+Strokes match images.npy (checked 200 drawings)
+Saved data/images_f75.npy (122,760 drawings at 75%)
+model=deep  data=f75  device=mps  params=454,025
+Epoch: 1
+Training loss: 2.1943  Training accuracy: 12.12 %
+Validation loss: 2.1881  Validation accuracy: 13.42 %
+Epoch: 2
+Training loss: 2.1828  Training accuracy: 13.5 %
+Validation loss: 2.1705  Validation accuracy: 14.52 %
+Epoch: 3
+Training loss: 2.1727  Training accuracy: 14.48 %
+Validation loss: 2.1685  Validation accuracy: 15.31 %
+Epoch: 4
+Training loss: 2.162  Training accuracy: 15.4 %
+Validation loss: 2.1551  Validation accuracy: 16.2 %
+Epoch: 5
+Training loss: 2.1496  Training accuracy: 16.25 %
+Validation loss: 2.1553  Validation accuracy: 16.44 %
+Epoch: 6
+Training loss: 2.1354  Training accuracy: 16.85 %
+Validation loss: 2.1516  Validation accuracy: 16.92 %
+Epoch: 7
+Training loss: 2.1194  Training accuracy: 17.89 %
+Validation loss: 2.1479  Validation accuracy: 16.54 %
+Epoch: 8
+Training loss: 2.0992  Training accuracy: 18.75 %
+Validation loss: 2.1592  Validation accuracy: 16.37 %
+Epoch: 9
+Training loss: 2.0773  Training accuracy: 19.63 %
+Validation loss: 2.1684  Validation accuracy: 16.18 %
+Epoch: 10
+Training loss: 2.0478  Training accuracy: 20.77 %
+Validation loss: 2.1849  Validation accuracy: 16.01 %
+Early stopping
+Highest validation accuracy: 16.92 %
+| Trained on | 25% | 50% | 75% | 100% |
+|---|---|---|---|---|
+| 25% only | **15.4%** (41.1%) | 14.0% (38.7%) | 12.9% (37.3%) | 12.9% (36.8%) |
+| 50% only | 13.8% (38.3%) | **16.3%** (42.6%) | 16.2% (42.0%) | 15.0% (40.3%) |
+| 75% only | 12.5% (35.8%) | 15.3% (40.9%) | **17.0%** (44.2%) | 16.7% (43.3%) |
+| 100% only (complete) | 12.1% (35.9%) | 13.7% (38.4%) | 15.0% (41.6%) | **17.0%** (44.3%) |
+| mixed 25/50/75/100% | 14.1% (38.8%) | 15.8% (40.8%) | 16.1% (42.1%) | 15.7% (41.5%) |
