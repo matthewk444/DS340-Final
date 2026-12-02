@@ -34,6 +34,10 @@ Goal: train a CNN to predict which **world region** someone is from based on the
 .venv/bin/python -m src.partial render                  # partial test set + data/images_mixed.npy
 .venv/bin/python -m src.train --model deep --data mixed # deep CNN on mixed partial + complete
 .venv/bin/python -m src.partial evaluate                # -> results/PARTIAL.md + chart
+.venv/bin/python -m src.train_f25                       # deep CNN on 25% drawings only (also f50, f75; ~10 min each)
+.venv/bin/python -m src.pretrained linear              # ResNet-18 frozen + logreg (~1 min)
+.venv/bin/python -m src.pretrained finetune            # ResNet-18 fine-tuned (~15 min) -> PRETRAINED.md
+.venv/bin/python -m src.multi_doodle                   # several doodles per person (~30 s) -> MULTI_DOODLE.md
 .venv/bin/python -m uvicorn app.server:app --port 8340  # drawing UI at http://localhost:8340
 ```
 
@@ -59,6 +63,8 @@ Port 8000 is taken by another project on this Mac; the app uses **8340**.
 | Drawing UI with live predictions | Done: predicted region + % confidence, region bars, "looks like" object guess |
 | Extra: object recognition CNN | Done: 93.0% test accuracy (10 objects) |
 | Part 3: partial drawings, complete vs. mixed training | Done (Dec 2), see below |
+| Part 3 extension: one model per stage (25/50/75% only) | Done (Dec 2), see below |
+| Bonus: pretrained ResNet-18 (frozen, fine-tuned) | Done (Dec 2), see "Experiments with other models" |
 
 Region results (test set, 12,276 drawings, chance 11.1%):
 
@@ -90,6 +96,22 @@ Deep CNN, test accuracy (chance 11.1%; std. error about ±0.3 pt):
 - "X% of points" is not exactly X% of the ink (simplified strokes aren't evenly spaced).
 - The app still uses `cnn_deep.pt`. Using the mixed model instead (better while drawing) is an open choice.
 
+One model per stage (`src/train_f25.py` / `f50` / `f75`, shared `src/fraction_models.py`,
+`results/FRACTION_MODELS.md`, `train_vs_test_fraction.png`). Same DeepCNN and settings, only the
+training images differ. Matthew wanted one file per model and existing files left unchanged.
+
+| Trained on ↓ / tested on → | 25% | 50% | 75% | 100% |
+|---|---|---|---|---|
+| 25% only | **15.4%** | 14.0% | 12.9% | 12.9% |
+| 50% only | 13.8% | **16.3%** | 16.2% | 15.0% |
+| 75% only | 12.5% | 15.3% | **17.0%** | 16.7% |
+| 100% only (complete) | 12.1% | 13.7% | 15.0% | **17.0%** |
+| mixed 25/50/75/100% | 14.1% | 15.8% | 16.1% | 15.7% |
+
+- The specialist is best at its own stage in every column; mixed is 0.5–1.3 pt behind each.
+- The 25% specialist gets 15.4% at 25% (normal model 12.1%): early drawings do carry signal.
+- The app can't know how far along a drawing is, so mixed stays the practical live model.
+
 ### Not done yet
 - Per-object vs. combined training (proposal Part 3, last item).
 - Paper, lightning talk, demo (Dec 4–8).
@@ -101,18 +123,48 @@ Deep CNN, test accuracy (chance 11.1%; std. error about ±0.3 pt):
 2. **Optional model improvements:** batch norm after each conv (earlier version gained ~1 pt);
    learning-rate decay; more objects (20 objects ≈ 2× data, the biggest likely gain, ~1.5 h
    training). More objects for the "looks like" model only (e.g. 50) was also discussed.
-3. **Optional demo idea:** combine several doodles from one user by multiplying their region
-   probabilities. An earlier prototype's simulation went from ~24% (1 doodle) to ~47% (6).
-4. **Experiments with other models:** compare our CNN with pretrained ResNet-18 / a sketch
-   BEiT model. See the section below.
+3. **Several doodles per person: simulation done (Dec 2)**, `src/multi_doodle.py`,
+   `results/MULTI_DOODLE.md`, `multi_doodle.png`. Doodles of different objects from the same
+   region (different people; Quick Draw has no user ids), region probabilities multiplied:
+
+| Doodles per person | Deep CNN | Deep CNN, mixed | ResNet-18 fine-tuned |
+|---|---|---|---|
+| 1 | 16.6% | 15.3% | 21.9% |
+| 2 | 20.2% | 17.8% | 27.0% |
+| 3 | 22.6% | 19.8% | 31.3% |
+| 5 | 27.5% | 22.9% | 38.3% |
+| 10 | 34.7% | 29.6% | **50.8%** |
+
+   Open: show the combined guess in the app (ask for 3–5 objects).
+4. **Experiments with other models:** ResNet-18 done (fine-tuned 21.7% vs. our 17.0%).
+   Open: ResNet-18 from random weights as a control, BEiT sketch model. See the section below.
 
 Suggested schedule: Dec 2–3 step 1; Dec 4 optional tweaks, then freeze results;
 Dec 4–8 paper, talk, demo rehearsal.
 
 ## Experiments with other models (pretrained, transfer learning)
 
-Status: **planned, not started** (discussed Dec 2). Bonus experiment, not in the proposal.
-Plan it and get Matthew's OK before building.
+Status: **ResNet-18 done (Dec 2)**, `src/pretrained.py`, `results/PRETRAINED.md`. Bonus experiment,
+not in the proposal. BEiT and a from-scratch ResNet-18 control not started (plan + OK first).
+
+Results (test set, 12,276 drawings, chance 11.1%):
+
+| Method | Pretrained on | Accuracy | Top-3 |
+|---|---|---|---|
+| Logistic regression on pixels | none | 13.7% | |
+| Deep CNN from scratch (ours) | none | 17.0% | 44.3% |
+| ResNet-18 frozen + logistic regression | ImageNet photos | 17.5% | 43.8% |
+| **ResNet-18 fine-tuned (all layers, Adam lr 1e-4)** | ImageNet photos | **21.7%** | **50.7%** |
+
+- Fine-tuning gains +4.7 pt over our CNN, far beyond noise (±0.3 pt). Best val loss at
+  epoch 3, then it overfits fast (train accuracy 50% by epoch 6); ~2 min/epoch on the M3.
+- Even frozen photo features match our CNN, and they spread guesses over all regions
+  (8–34% per region) instead of 4 favorites (ours: Western Europe 0.3%, SE Asia 1.5%).
+- Caveat: ResNet-18 is also a bigger network with batch norm, so part of the gain may be
+  the architecture, not the pretraining. A ResNet-18 trained from random weights would
+  separate the two (one more ~15 min run).
+- Inputs: 64×64, inverted to black ink on white, grayscale repeated to 3 channels,
+  ImageNet mean/std (`to_imagenet`). The 45 MB checkpoint is gitignored.
 
 **Question:** no pretrained model predicts *region* from doodles; all available ones were
 trained to recognize *objects*. So this is transfer learning, and it asks: do features

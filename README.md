@@ -13,6 +13,7 @@ which tags every drawing with the artist's country.
 - [x] Drawing UI (simple version)
 - [x] **Part 3a** — partial drawings: accuracy vs. % complete, complete-only vs. mixed training
 - [ ] **Part 3b** — per-object vs. combined training
+- [x] **Bonus** — pretrained ResNet-18 (ImageNet) vs. our CNN
 - [ ] Paper, lightning talk, demo
 
 ## Setup
@@ -99,6 +100,44 @@ drawings (each training drawing at a random 25/50/75/100%).
 .venv/bin/python -m src.partial evaluate                # -> results/PARTIAL.md, accuracy_vs_completeness.png
 ```
 
+We also trained one model per stage, each only on drawings 25%, 50% or 75% complete (same
+network and settings), and tested every model at every stage
+(`results/FRACTION_MODELS.md`, `results/train_vs_test_fraction.png`):
+
+```bash
+.venv/bin/python -m src.train_f25   # also src.train_f50, src.train_f75 (shared code: src/fraction_models.py)
+```
+
+## Pretrained model (bonus)
+
+No pretrained model predicts *region* from doodles, so we use transfer learning: ResNet-18
+trained on ImageNet photos (torchvision weights), with the 64×64 drawings inverted to black
+ink on white, repeated to 3 channels and normalized with ImageNet's mean and std.
+
+```bash
+.venv/bin/python -m src.pretrained linear    # frozen ResNet-18 features + logistic regression
+.venv/bin/python -m src.pretrained finetune  # fine-tune all layers (Adam, lr 1e-4, early stopping)
+```
+
+| Method | Region accuracy | Top-3 |
+|---|---|---|
+| Deep CNN from scratch (ours) | 17.0% | 44.3% |
+| ResNet-18 frozen + logistic regression | 17.5% | 43.8% |
+| ResNet-18 fine-tuned | **21.7%** | **50.7%** |
+
+Full tables: [`results/PRETRAINED.md`](results/PRETRAINED.md).
+
+## Several doodles per person
+
+Does asking for more doodles help? We simulate people by combining test drawings of different
+objects from the same region (multiplying the models' region probabilities). With the
+fine-tuned ResNet-18, accuracy goes from 21.9% with one doodle to 50.8% with ten
+(`results/MULTI_DOODLE.md`, `results/multi_doodle.png`).
+
+```bash
+.venv/bin/python -m src.multi_doodle
+```
+
 ## Results
 
 See [`results/RESULTS.md`](results/RESULTS.md) for the full tables and
@@ -119,6 +158,10 @@ See [`results/RESULTS.md`](results/RESULTS.md) for the full tables and
 | `src/train.py` | Training loop |
 | `src/evaluate.py` | Baselines, test metrics, confusion matrix |
 | `src/partial.py` | Partial drawings: render them, accuracy vs. % complete |
+| `src/fraction_models.py` | One model per stage: images, training, testing at every stage |
+| `src/train_f25.py`, `train_f50.py`, `train_f75.py` | Train the 25% / 50% / 75% models |
+| `src/pretrained.py` | Pretrained ResNet-18: frozen features + logistic regression, fine-tuning |
+| `src/multi_doodle.py` | Simulation: combine several doodles per person |
 | `app/server.py` | FastAPI: page, `/predict`, `/metrics` |
 | `app/index.html` | Canvas and live prediction (plain HTML/CSS/JS) |
 
@@ -126,5 +169,6 @@ See [`results/RESULTS.md`](results/RESULTS.md) for the full tables and
 
 - Data format and URLs: Quick, Draw! dataset documentation.
 - Reference project: [google_sketcher](https://github.com/elleryqueenhomels/google_sketcher).
+- Pretrained ResNet-18 ImageNet weights from torchvision (`resnet18(weights="DEFAULT")`).
 - Claude (Anthropic) helped write the pipeline and training code; we reviewed and
   will document our own changes here as the project continues.
