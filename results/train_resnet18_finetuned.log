@@ -1,0 +1,22 @@
+model=resnet18 (ImageNet weights)  lr=0.0001  device=mps  params=11,181,129
+Epoch: 1
+Training loss: 2.1588  Training accuracy: 17.68 %
+Validation loss: 2.1083  Validation accuracy: 19.57 %
+Epoch: 2
+Training loss: 2.0709  Training accuracy: 21.97 %
+Validation loss: 2.1004  Validation accuracy: 20.74 %
+Epoch: 3
+Training loss: 2.0036  Training accuracy: 25.41 %
+Validation loss: 2.0974  Validation accuracy: 20.79 %
+Epoch: 4
+Training loss: 1.8932  Training accuracy: 30.27 %
+Validation loss: 2.149  Validation accuracy: 20.67 %
+Epoch: 5
+Training loss: 1.6978  Training accuracy: 38.19 %
+Validation loss: 2.3028  Validation accuracy: 20.3 %
+Epoch: 6
+Training loss: 1.3921  Training accuracy: 50.22 %
+Validation loss: 2.6233  Validation accuracy: 19.24 %
+Early stopping
+Highest validation accuracy: 20.79 %
+ResNet-18 fine-tuned (all layers): test accuracy 21.7%, top-3 50.7%

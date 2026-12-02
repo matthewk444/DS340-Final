@@ -2,3 +2,5 @@
 __pycache__/
 data/
 .DS_Store
+# fine-tuned ResNet-18 checkpoint (~45 MB), rebuilt by python -m src.pretrained finetune
+results/resnet18_finetuned.pt
