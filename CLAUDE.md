@@ -38,6 +38,8 @@ Goal: train a CNN to predict which **world region** someone is from based on the
 .venv/bin/python -m src.pretrained linear              # ResNet-18 frozen + logreg (~1 min)
 .venv/bin/python -m src.pretrained finetune            # ResNet-18 fine-tuned (~15 min) -> PRETRAINED.md
 .venv/bin/python -m src.multi_doodle                   # several doodles per person (~30 s) -> MULTI_DOODLE.md
+.venv/bin/python -m src.multi_doodle_regions           # the same, by region, 1 vs 6 doodles -> MULTI_DOODLE_REGIONS.md
+.venv/bin/python -m src.continents                     # continent confidence + calibration -> CONTINENTS.md
 .venv/bin/python -m uvicorn app.server:app --port 8340  # drawing UI at http://localhost:8340
 ```
 
@@ -111,6 +113,16 @@ training images differ. Matthew wanted one file per model and existing files lef
 - The specialist is best at its own stage in every column; mixed is 0.5–1.3 pt behind each.
 - The 25% specialist gets 15.4% at 25% (normal model 12.1%): early drawings do carry signal.
 - The app can't know how far along a drawing is, so mixed stays the practical live model.
+
+Several doodles by region (`src/multi_doodle_regions.py`, deep CNN, 1 → 6 doodles): South Asia
+32 → 57%, North America 38 → 55%, East Asia 33 → 46%, Southeast Asia 2 → 11% (mostly called
+South/East Asia), Western Europe stays 0% (never guessed). Right continent: Asia 53 → 71%
+(starting point 33%).
+
+Continent confidence (`src/continents.py`, `results/CONTINENTS.md`): continent probability = sum
+of its regions (Asia, Europe, Americas, Middle East & Africa, Oceania; starting points 33/22/22/11/11%).
+Continent accuracy 1 → 10 doodles: deep 36 → 52%, ResNet 39 → 64%. Calibration is good (said 75%
+→ right 75%), so "x% sure this person is Asian" is honest. No temperature scaling (Matthew: skip).
 
 ### Not done yet
 - Per-object vs. combined training (proposal Part 3, last item).

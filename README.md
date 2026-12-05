@@ -112,6 +112,7 @@ A longer walkthrough is in [`experiments.md`](experiments.md).
 | 4b | One model per stage | The model trained on a stage is best at that stage; 15.4% at 25% complete |
 | 5 | Pretrained ResNet-18 | Fine-tuned ImageNet model is the best: **21.7%** (top-3 50.7%) |
 | 6 | Several doodles per person | 10 doodles combined: up to **50.8%** |
+| 7 | Continent confidence | "67% sure this person is Asian": continent right 64% with 10 doodles; percentages are trustworthy |
 
 ### 1. Baselines vs. CNNs (Part 2)
 
@@ -274,6 +275,137 @@ Table: [`results/MULTI_DOODLE.md`](results/MULTI_DOODLE.md).
 .venv/bin/python -m src.multi_doodle
 ```
 
+#### By region: who benefits from more doodles? (deep CNN)
+
+The same simulation split by the person's true region, 1 vs. 6 doodles (5,000 simulated people
+per region). "Right continent" = any region on the person's continent, e.g. any of the 3 Asian
+regions for an Asian person.
+
+<img src="results/multi_doodle_by_region.png" width="700" alt="Accuracy by region, 1 vs. 6 doodles">
+
+| True region | 1 doodle | 6 doodles | Right continent (1 → 6) | Most common wrong guess (6 doodles) |
+|---|---|---|---|---|
+| North America | 38.2% | **55.1%** | Americas: 43% → 63% | Middle East & Africa (9%) |
+| Latin America | 5.4% | **16.8%** | Americas: 35% → 44% | North America (27%) |
+| Western Europe | 0.3% | **0.1%** | Europe: 23% → 21% | North America (32%) |
+| Eastern Europe | 29.1% | **41.9%** | Europe: 29% → 42% | North America (16%) |
+| Middle East & Africa | 6.3% | **21.0%** | Middle East & Africa: 6% → 21% | South Asia (25%) |
+| South Asia | 31.7% | **56.9%** | Asia: 54% → 74% | East Asia (12%) |
+| East Asia | 33.0% | **46.1%** | Asia: 56% → 78% | South Asia (25%) |
+| Southeast Asia | 1.5% | **11.3%** | Asia: 48% → 62% | South Asia (31%) |
+| Oceania | 5.6% | **9.5%** | Oceania: 6% → 10% | North America (34%) |
+
+By continent: the share of each continent's people whose guessed region is on the right
+continent (the dashed line is each continent's starting point, its share of the data):
+
+<img src="results/multi_doodle_by_continent.png" width="640" alt="Right continent by continent, 1 vs. 6 doodles">
+
+| True continent | Starting point | 1 doodle | 6 doodles |
+|---|---|---|---|
+| Asia | 33% | 53% | **71%** |
+| Europe | 22% | 26% | **31%** |
+| Americas | 22% | 39% | **53%** |
+| Middle East & Africa | 11% | 6% | **21%** |
+| Oceania | 11% | 6% | **10%** |
+
+- **Asia stands out:** 71% of Asian people are placed in Asia with 6 doodles, against a 33%
+  starting point. The Americas are next (53% vs. 22%).
+- **Europe barely moves** (26% → 31% vs. 22%), because Western Europe is never guessed.
+- **Middle East & Africa and Oceania start below their starting point**, since the model rarely
+  guesses them; 6 doodles lift Middle East & Africa to 21%, but Oceania stays at 10%.
+
+<img src="results/multi_doodle_confusion.png" width="560" alt="Where the guesses go with 6 doodles">
+
+**What it means:**
+- **South Asia and East Asia improve a lot.** With 6 doodles the model names the exact region
+  for 57% of South Asian people and 46% of East Asian people (chance 11.1%).
+- **Southeast Asia stays hard.** The model barely ever predicts it. With 6 doodles, Southeast
+  Asian people are mostly labeled South Asia (31%) or East Asia (20%): the model sees "Asian"
+  but not "Southeast Asian".
+- **At the level of "Asia" as a whole**, 6 doodles from an Asian person are put somewhere in Asia
+  62–78% of the time (the starting point is 33%: 3 of the 9 regions are Asian). The model was
+  never trained on "Asia"; it only knows the 9 regions.
+- **Other regions:** North America 38% → 55%, Eastern Europe 29% → 42%, Middle East & Africa
+  6% → 21%. Latin America and Oceania are mostly mistaken for North America.
+- **Western Europe stays at 0%**, because the model never guesses it (the empty column in the
+  matrix). More doodles can't fix a region the model never picks: they only strengthen what a
+  single doodle already gets a little right.
+
+Table: [`results/MULTI_DOODLE_REGIONS.md`](results/MULTI_DOODLE_REGIONS.md).
+
+```bash
+.venv/bin/python -m src.multi_doodle_regions
+```
+
+### 7. Continent confidence
+
+**Question:** can the model say "x% sure this person is from Asia", and can that percentage
+be trusted?
+
+**What we did:** the 9 regions don't overlap, so a continent's probability is the sum of its
+regions' probabilities: P(Asia) = P(South Asia) + P(East Asia) + P(Southeast Asia). For several
+doodles we combine at the region level first (as in experiment 6), then add up. Same simulated
+people as experiment 6 (20,000 per row).
+
+| Continent | Regions | Starting point (share of the data) |
+|---|---|---|
+| Asia | South, East, Southeast Asia | 33.3% |
+| Europe | Western, Eastern Europe | 22.2% |
+| Americas | North, Latin America | 22.2% |
+| Middle East & Africa | Middle East & Africa | 11.1% |
+| Oceania | Oceania | 11.1% |
+
+The starting point matters: a model that knows nothing already says "33% Asia", so a
+continent percentage only means something next to it. Caveats: Middle East & Africa can't be
+split (one region from the start), and Eastern Europe includes Central Asia and the Caucasus.
+
+<img src="results/continent_accuracy.png" width="560" alt="Continent accuracy vs. number of doodles">
+
+**Continent accuracy** (most likely continent is right; always guessing Asia = 33.3%):
+
+| Doodles | Deep CNN | ResNet-18 fine-tuned |
+|---|---|---|
+| 1 | 36.2% | 39.3% |
+| 3 | 41.5% | 47.4% |
+| 6 | 46.7% | 55.3% |
+| 10 | 52.4% | **63.8%** |
+
+**How sure the model is of each person's true continent** (deep CNN, average probability):
+
+| True continent | Starting point | 1 doodle | 6 doodles |
+|---|---|---|---|
+| Asia | 33% | 38% | **55%** |
+| Americas | 22% | 24% | 33% |
+| Europe | 22% | 23% | 26% |
+| Middle East & Africa | 11% | 12% | 16% |
+| Oceania | 11% | 12% | 13% |
+
+**Example** (deep CNN, one simulated person from South Asia): with 1 doodle the model says 35%
+Americas (wrong); with 6 doodles it says **67% Asia** (starting point 33%), most likely region
+South Asia (49%).
+
+<img src="results/continent_calibration.png" width="440" alt="Calibration: model said vs. actually right">
+
+**Can the percentages be trusted?** Yes. The calibration chart groups every "x% sure"
+statement and checks how often it was right. Both lines follow the diagonal: when the model
+says about 75%, the person really is from that continent about 75% of the time, for 1 doodle and
+for 6. With 6 doodles it's very slightly over-confident in the middle (says 55%, right 52%), so
+statements like "67% sure this person is Asian" are honest.
+
+**What it means:**
+- Continent-level guesses are much more usable than exact regions: with the ResNet and 10
+  doodles, the continent is right 64% of the time.
+- Asian people get by far the clearest boost (55% average confidence in Asia with 6 doodles vs.
+  a 33% starting point); Europe and Oceania barely move, because the model rarely guesses
+  Western Europe and Oceania.
+- Caveat as in experiment 6: each simulated "person" is several people from the same region.
+
+Tables: [`results/CONTINENTS.md`](results/CONTINENTS.md).
+
+```bash
+.venv/bin/python -m src.continents
+```
+
 ### Not done yet
 
 - **Per-object vs. combined training** (proposal Part 3): e.g. a model trained on power outlets
@@ -298,6 +430,8 @@ Table: [`results/MULTI_DOODLE.md`](results/MULTI_DOODLE.md).
 | `src/train_f25.py`, `train_f50.py`, `train_f75.py` | Train the 25% / 50% / 75% models |
 | `src/pretrained.py` | Pretrained ResNet-18: frozen features + logistic regression, fine-tuning |
 | `src/multi_doodle.py` | Simulation: combine several doodles per person |
+| `src/multi_doodle_regions.py` | The same simulation, split by region (1 vs. 6 doodles) |
+| `src/continents.py` | Continent confidence: region probabilities summed per continent, calibration |
 | `app/server.py` | FastAPI: page, `/predict`, `/metrics` |
 | `app/index.html` | Canvas and live prediction (plain HTML/CSS/JS) |
 
