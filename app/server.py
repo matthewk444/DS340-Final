@@ -47,6 +47,12 @@ def index():
     return FileResponse(HERE / "index.html")
 
 
+@app.get("/map.svg")
+def world_map():
+    """Continent map for the page (built once by app/make_map.py)."""
+    return FileResponse(HERE / "map.svg", media_type="image/svg+xml")
+
+
 @app.get("/metrics")
 def metrics():
     """Names for the page (regions, continents, objects) plus the test-set results."""

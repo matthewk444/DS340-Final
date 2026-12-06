@@ -11,7 +11,9 @@ Goal: train a CNN to predict which **world region** someone is from based on the
 (too many). Option 1: no retraining; the 9-region models stay, and the app adds region
 probabilities up into 5 continents (`src/continents.py`). A round is 6 drawings of anything
 (no "draw a X" prompts), combined by multiplying region probabilities; a dropdown shows how
-each continent's percentage adds up from its regions. Experiments stay at region level;
+each continent's percentage adds up from its regions. A world map (`app/map.svg`, built once by
+`app/make_map.py` from Natural Earth, countries grouped by `src/regions.py`) colors only the top
+continent, its regions in heat colors by probability (light yellow → dark red; Matthew asked for color here), with a pin on the most likely region. Experiments stay at region level;
 continents are the game's output (experiments 6–7).
 
 ## Working conventions
@@ -233,5 +235,6 @@ sample drawings (`samples.png`), `RESULTS.md`, `metrics.json`, and for Part 3
 ## Code sources (must be disclosed in the paper)
 
 - Quick, Draw! dataset docs; reference project https://github.com/elleryqueenhomels/google_sketcher.
+- Map shapes: Natural Earth 1:110m countries (public domain), in `app/map.svg`.
 - Claude helped write the pipeline, training code and UI; the team restructured the model and
   training code into the class style. Document our own changes in the README and paper.

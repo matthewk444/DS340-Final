@@ -50,8 +50,10 @@ the 10 objects above). While you draw, it shows what the drawing looks like
 (object CNN, like Quick, Draw!) and a **continent guess** that combines all your drawings so
 far: the deep CNN's region probabilities are multiplied across drawings (as in experiment 6)
 and added up into 5 continents (as in experiment 7), e.g. "62% sure you're from Asia
-(starting point 33%)". A dropdown shows how each continent's percentage adds up from its
-regions. After the 6th drawing you get the final guess.
+(starting point 33%)". A world map colors only the top continent, like a heat map: each
+of its regions is darker the more likely it is (e.g. Asia with East Asia darkest), and a pin
+sits on the most likely region. A dropdown shows how each continent's percentage
+adds up from its regions. After the 6th drawing you get the final guess.
 
 The canvas strokes go through the same preprocessing as the Quick, Draw! data
 (`normalize` in `src/render.py`: shift to the top-left corner, scale to 0–255), then the
@@ -441,12 +443,14 @@ Tables: [`results/CONTINENTS.md`](results/CONTINENTS.md).
 | `src/multi_doodle_regions.py` | The same simulation, split by region (1 vs. 6 doodles) |
 | `src/continents.py` | Continent confidence: region probabilities summed per continent, calibration |
 | `app/server.py` | FastAPI: page, `/predict`, `/metrics` (region, continent and object names) |
-| `app/index.html` | The game: a round of 6 drawings, continent guess, region breakdown (plain HTML/CSS/JS) |
+| `app/index.html` | The game: a round of 6 drawings, continent guess, map with a pin, region breakdown (plain HTML/CSS/JS) |
+| `app/make_map.py` | Builds `app/map.svg` once: Natural Earth countries grouped into our continents |
 
 ## Code sources
 
 - Data format and URLs: Quick, Draw! dataset documentation.
 - Reference project: [google_sketcher](https://github.com/elleryqueenhomels/google_sketcher).
 - Pretrained ResNet-18 ImageNet weights from torchvision (`resnet18(weights="DEFAULT")`).
+- Map country shapes: [Natural Earth](https://www.naturalearthdata.com/) 1:110m countries (public domain).
 - Claude (Anthropic) helped write the pipeline and training code; we reviewed and
   will document our own changes here as the project continues.

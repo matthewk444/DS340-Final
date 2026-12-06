@@ -58,6 +58,12 @@
   .fill.top { background: var(--bar-top); }
   .pct { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
 
+  /* map: only the top continent is colored (heat colors), the rest stays gray */
+  .map { margin: 0 0 16px; }
+  .map svg { display: block; width: 100%; height: auto; stroke: #fff; stroke-width: 0.4; }
+  .map .none { fill: #f0f0ee; }
+  .map .region { fill: #e4e4e1; }
+
   details { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 10px; font-size: 14px; }
   summary { cursor: pointer; color: var(--muted); }
   .breakdown { margin-top: 8px; }
@@ -96,6 +102,7 @@
           <div class="conf" id="conf">Start drawing.</div>
         </div>
       </div>
+      <div class="map" id="map"></div>
       <div class="bars" id="bars"></div>
       <details>
         <summary>Show all region percentages</summary>
@@ -272,11 +279,35 @@ function update() {
     <div class="track"><div class="fill${c === top ? " top" : ""}" style="width:${c.p * 100}%"></div></div>
     <div class="pct">${n ? pct(c.p) : ""}</div>`).join("");
 
+  drawMap(top);
+
   $("breakdown").innerHTML = n
     ? conts.map(c => `
         <div><b>${c.name} ${pct(c.p, 1)}</b></div>
         <div class="parts">= ${c.parts.map(r => `${r.name} ${pct(r.p, 1)}`).join(" + ")}</div>`).join("")
     : "<div class=\"parts\">Start drawing.</div>";
+}
+
+// ---- the map: only the top continent is colored, like a heat map of its regions ----
+// from least to most likely: light yellow -> orange -> red -> dark red
+const HEAT = [[254, 240, 160], [253, 174, 60], [227, 74, 51], [150, 20, 30]];
+function shade(t) {
+  const x = t * (HEAT.length - 1);
+  const i = Math.min(Math.floor(x), HEAT.length - 2), f = x - i;
+  return `rgb(${HEAT[i].map((v, k) => Math.round(v + (HEAT[i + 1][k] - v) * f)).join(",")})`;
+}
+
+const regionOnMap = name => $("map").querySelector(`.region[data-name="${name}"]`);
+
+function drawMap(top) {
+  $("map").querySelectorAll(".region").forEach(g => { g.style.fill = ""; });
+  $("pin").style.display = top ? "" : "none";
+  if (!top) return;
+  // the continent's most likely region is darkest; the pin sits on it
+  const hottest = top.parts.reduce((a, b) => (b.p > a.p ? b : a));
+  for (const r of top.parts) regionOnMap(r.name).style.fill = shade(r.p / hottest.p);
+  const [x, y] = regionOnMap(hottest.name).dataset.pin.split(",");
+  $("pin").setAttribute("transform", `translate(${x},${y})`);
 }
 
 function showObject(r) {
@@ -291,6 +322,7 @@ function showObject(r) {
 // ---- names from the server, then start ----
 (async () => {
   info = await (await fetch("/metrics")).json();
+  $("map").innerHTML = await (await fetch("/map.svg")).text();
   startRound();
 })();
 </script>
