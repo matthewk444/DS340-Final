@@ -7,6 +7,15 @@ Proposal: `~/Downloads/Copy+of+FinalProjectProposal+DS340+F26+-+Google+Docs.pdf`
 Goal: train a CNN to predict which **world region** someone is from based on their doodle
 (Google Quick, Draw! data, `countrycode` field), updating the guess live as they draw.
 
+**Decision (Dec 5, Matthew and Lauren):** the game guesses **continents** instead of the 9 regions
+(too many). Option 1: no retraining; the 9-region models stay, and the app adds region
+probabilities up into 5 continents (`src/continents.py`). A round is 6 drawings of anything
+(no "draw a X" prompts), combined by multiplying region probabilities; a dropdown shows how
+each continent's percentage adds up from its regions. A world map (`app/map.svg`, built once by
+`app/make_map.py` from Natural Earth, countries grouped by `src/regions.py`) shades continents by
+probability and pins the top guess. Experiments stay at region level;
+continents are the game's output (experiments 6–7).
+
 ## Working conventions
 
 - **Keep it simple.** Don't overbuild. UI must stay plain and neutral (white/gray, system
@@ -34,8 +43,12 @@ Goal: train a CNN to predict which **world region** someone is from based on the
 .venv/bin/python -m src.partial render                  # partial test set + data/images_mixed.npy
 .venv/bin/python -m src.train --model deep --data mixed # deep CNN on mixed partial + complete
 .venv/bin/python -m src.partial evaluate                # -> results/PARTIAL.md + chart
+.venv/bin/python -m src.train_f25                       # deep CNN on 25% drawings only (also f50, f75; ~10 min each)
 .venv/bin/python -m src.pretrained linear              # ResNet-18 frozen + logreg (~1 min)
 .venv/bin/python -m src.pretrained finetune            # ResNet-18 fine-tuned (~15 min) -> PRETRAINED.md
+.venv/bin/python -m src.multi_doodle                   # several doodles per person (~30 s) -> MULTI_DOODLE.md
+.venv/bin/python -m src.multi_doodle_regions           # the same, by region, 1 vs 6 doodles -> MULTI_DOODLE_REGIONS.md
+.venv/bin/python -m src.continents                     # continent confidence + calibration -> CONTINENTS.md
 .venv/bin/python -m uvicorn app.server:app --port 8340  # drawing UI at http://localhost:8340
 ```
 
@@ -61,6 +74,7 @@ Port 8000 is taken by another project on this Mac; the app uses **8340**.
 | Drawing UI with live predictions | Done: predicted region + % confidence, region bars, "looks like" object guess |
 | Extra: object recognition CNN | Done: 93.0% test accuracy (10 objects) |
 | Part 3: partial drawings, complete vs. mixed training | Done (Dec 2), see below |
+| Part 3 extension: one model per stage (25/50/75% only) | Done (Dec 2), see below |
 | Bonus: pretrained ResNet-18 (frozen, fine-tuned) | Done (Dec 2), see "Experiments with other models" |
 
 Region results (test set, 12,276 drawings, chance 11.1%):
@@ -93,6 +107,32 @@ Deep CNN, test accuracy (chance 11.1%; std. error about ±0.3 pt):
 - "X% of points" is not exactly X% of the ink (simplified strokes aren't evenly spaced).
 - The app still uses `cnn_deep.pt`. Using the mixed model instead (better while drawing) is an open choice.
 
+One model per stage (`src/train_f25.py` / `f50` / `f75`, shared `src/fraction_models.py`,
+`results/FRACTION_MODELS.md`, `train_vs_test_fraction.png`). Same DeepCNN and settings, only the
+training images differ. Matthew wanted one file per model and existing files left unchanged.
+
+| Trained on ↓ / tested on → | 25% | 50% | 75% | 100% |
+|---|---|---|---|---|
+| 25% only | **15.4%** | 14.0% | 12.9% | 12.9% |
+| 50% only | 13.8% | **16.3%** | 16.2% | 15.0% |
+| 75% only | 12.5% | 15.3% | **17.0%** | 16.7% |
+| 100% only (complete) | 12.1% | 13.7% | 15.0% | **17.0%** |
+| mixed 25/50/75/100% | 14.1% | 15.8% | 16.1% | 15.7% |
+
+- The specialist is best at its own stage in every column; mixed is 0.5–1.3 pt behind each.
+- The 25% specialist gets 15.4% at 25% (normal model 12.1%): early drawings do carry signal.
+- The app can't know how far along a drawing is, so mixed stays the practical live model.
+
+Several doodles by region (`src/multi_doodle_regions.py`, deep CNN, 1 → 6 doodles): South Asia
+32 → 57%, North America 38 → 55%, East Asia 33 → 46%, Southeast Asia 2 → 11% (mostly called
+South/East Asia), Western Europe stays 0% (never guessed). Right continent: Asia 53 → 71%
+(starting point 33%).
+
+Continent confidence (`src/continents.py`, `results/CONTINENTS.md`): continent probability = sum
+of its regions (Asia, Europe, Americas, Middle East & Africa, Oceania; starting points 33/22/22/11/11%).
+Continent accuracy 1 → 10 doodles: deep 36 → 52%, ResNet 39 → 64%. Calibration is good (said 75%
+→ right 75%), so "x% sure this person is Asian" is honest. No temperature scaling (Matthew: skip).
+
 ### Not done yet
 - Per-object vs. combined training (proposal Part 3, last item).
 - Paper, lightning talk, demo (Dec 4–8).
@@ -104,8 +144,19 @@ Deep CNN, test accuracy (chance 11.1%; std. error about ±0.3 pt):
 2. **Optional model improvements:** batch norm after each conv (earlier version gained ~1 pt);
    learning-rate decay; more objects (20 objects ≈ 2× data, the biggest likely gain, ~1.5 h
    training). More objects for the "looks like" model only (e.g. 50) was also discussed.
-3. **Optional demo idea:** combine several doodles from one user by multiplying their region
-   probabilities. An earlier prototype's simulation went from ~24% (1 doodle) to ~47% (6).
+3. **Several doodles per person: simulation done (Dec 2)**, `src/multi_doodle.py`,
+   `results/MULTI_DOODLE.md`, `multi_doodle.png`. Doodles of different objects from the same
+   region (different people; Quick Draw has no user ids), region probabilities multiplied:
+
+| Doodles per person | Deep CNN | Deep CNN, mixed | ResNet-18 fine-tuned |
+|---|---|---|---|
+| 1 | 16.6% | 15.3% | 21.9% |
+| 2 | 20.2% | 17.8% | 27.0% |
+| 3 | 22.6% | 19.8% | 31.3% |
+| 5 | 27.5% | 22.9% | 38.3% |
+| 10 | 34.7% | 29.6% | **50.8%** |
+
+   Open: show the combined guess in the app (ask for 3–5 objects).
 4. **Experiments with other models:** ResNet-18 done (fine-tuned 21.7% vs. our 17.0%).
    Open: ResNet-18 from random weights as a control, BEiT sketch model. See the section below.
 
@@ -184,5 +235,6 @@ sample drawings (`samples.png`), `RESULTS.md`, `metrics.json`, and for Part 3
 ## Code sources (must be disclosed in the paper)
 
 - Quick, Draw! dataset docs; reference project https://github.com/elleryqueenhomels/google_sketcher.
+- Map shapes: Natural Earth 1:110m countries (public domain), in `app/map.svg`.
 - Codex helped write the pipeline, training code and UI; the team restructured the model and
   training code into the class style. Document our own changes in the README and paper.
