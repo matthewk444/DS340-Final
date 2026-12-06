@@ -7,6 +7,13 @@ Proposal: `~/Downloads/Copy+of+FinalProjectProposal+DS340+F26+-+Google+Docs.pdf`
 Goal: train a CNN to predict which **world region** someone is from based on their doodle
 (Google Quick, Draw! data, `countrycode` field), updating the guess live as they draw.
 
+**Decision (Dec 5, Matthew and Lauren):** the game guesses **continents** instead of the 9 regions
+(too many). Option 1: no retraining; the 9-region models stay, and the app adds region
+probabilities up into 5 continents (`src/continents.py`). A round is 6 drawings of anything
+(no "draw a X" prompts), combined by multiplying region probabilities; a dropdown shows how
+each continent's percentage adds up from its regions. Experiments stay at region level;
+continents are the game's output (experiments 6–7).
+
 ## Working conventions
 
 - **Keep it simple.** Don't overbuild. UI must stay plain and neutral (white/gray, system

@@ -1,7 +1,8 @@
-"""Drawing UI server.
+"""Drawing game server.
 
-Serves the page, predicts a region from the strokes drawn on the canvas, and
-exposes the test-set metrics for the dashboard.
+Serves the page, predicts the region (and what is drawn) from the strokes on the
+canvas, and gives the page the region and continent names. The page combines a
+round of drawings and adds region probabilities up into continents.
 
 Run (from the repo root):  .venv/bin/python -m uvicorn app.server:app --port 8340
 """
@@ -14,6 +15,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from src.config import CATEGORIES, RESULTS_DIR, model_path
+from src.continents import CONTINENTS, NAMES, SHARE
 from src.model import MODELS
 from src.regions import REGIONS
 from src.render import normalize, render
@@ -47,7 +49,7 @@ def index():
 
 @app.get("/metrics")
 def metrics():
-    """Test-set results, trimmed to what the dashboard shows."""
+    """Names for the page (regions, continents, objects) plus the test-set results."""
     full = json.loads((RESULTS_DIR / "metrics.json").read_text())
     return {
         "model": MODEL_NAME,
@@ -59,6 +61,10 @@ def metrics():
         "cnn": {n: {k: v[k] for k in ("accuracy", "top3", "per_region")}
                 for n, v in full["cnn"].items()},
         "object_accuracy": full.get("object_cnn", {}).get("accuracy"),
+        # continent -> its regions, and each continent's share of the data (the starting point)
+        "continents": CONTINENTS,
+        "share": dict(zip(NAMES, SHARE.tolist())),
+        "objects": CATEGORIES,
     }
 
 

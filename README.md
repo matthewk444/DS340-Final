@@ -6,6 +6,11 @@ Can a CNN guess which region of the world someone is from by looking at how they
 We use the [Google Quick, Draw! dataset](https://github.com/googlecreativelab/quickdraw-dataset),
 which tags every drawing with the artist's country.
 
+The models predict one of 9 world regions. The drawing game turns that into a **continent**
+guess over a round of 6 drawings: one doodle carries only a weak regional signal, but
+combining several and grouping regions into continents gives a guess that is usable and
+whose confidence can be trusted (experiments 6 and 7 below).
+
 ## Status
 
 - [x] **Part 1** — data: download, map countries to regions, balance, render, split
@@ -40,10 +45,13 @@ python3 -m venv .venv
 .venv/bin/python -m uvicorn app.server:app --port 8340
 ```
 
-Open http://localhost:8340. Draw one of the 10 objects; after every stroke (and while
-drawing) the page shows what the drawing looks like (object CNN, like Quick, Draw!),
-the predicted region (deep CNN), how confident each model is, and the probability for
-all 9 regions.
+Open http://localhost:8340. A round is **6 drawings** of anything you like (the models know
+the 10 objects above). While you draw, it shows what the drawing looks like
+(object CNN, like Quick, Draw!) and a **continent guess** that combines all your drawings so
+far: the deep CNN's region probabilities are multiplied across drawings (as in experiment 6)
+and added up into 5 continents (as in experiment 7), e.g. "62% sure you're from Asia
+(starting point 33%)". A dropdown shows how each continent's percentage adds up from its
+regions. After the 6th drawing you get the final guess.
 
 The canvas strokes go through the same preprocessing as the Quick, Draw! data
 (`normalize` in `src/render.py`: shift to the top-left corner, scale to 0–255), then the
@@ -432,8 +440,8 @@ Tables: [`results/CONTINENTS.md`](results/CONTINENTS.md).
 | `src/multi_doodle.py` | Simulation: combine several doodles per person |
 | `src/multi_doodle_regions.py` | The same simulation, split by region (1 vs. 6 doodles) |
 | `src/continents.py` | Continent confidence: region probabilities summed per continent, calibration |
-| `app/server.py` | FastAPI: page, `/predict`, `/metrics` |
-| `app/index.html` | Canvas and live prediction (plain HTML/CSS/JS) |
+| `app/server.py` | FastAPI: page, `/predict`, `/metrics` (region, continent and object names) |
+| `app/index.html` | The game: a round of 6 drawings, continent guess, region breakdown (plain HTML/CSS/JS) |
 
 ## Code sources
 

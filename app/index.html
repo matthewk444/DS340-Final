@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Doodle Region CNN</title>
+<title>Doodle Continent Guess</title>
 <style>
   :root {
     --bg: #f7f7f6;
@@ -28,19 +28,26 @@
   .grid { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: start; }
   @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
 
+  .prompt { margin: 0 0 12px; min-height: 24px; }
+  .prompt b { font-weight: 600; }
   canvas {
     display: block; width: 400px; height: 400px; max-width: 100%;
     aspect-ratio: 1; border: 1px solid var(--line); border-radius: 4px;
     background: #fff; touch-action: none; cursor: crosshair;
   }
+  canvas.off { cursor: default; opacity: 0.5; }
   .buttons { display: flex; gap: 8px; margin-top: 12px; }
+  .buttons .right { margin-left: auto; }
   button {
     font: inherit; padding: 6px 14px; border: 1px solid var(--line); border-radius: 4px;
     background: #fff; color: var(--text); cursor: pointer;
   }
   button:hover { background: #f0f0ef; }
+  button:disabled { color: #aaa; cursor: default; background: #fff; }
+  button.primary { border-color: var(--bar-top); }
+  [hidden] { display: none !important; }
 
-  .guesses { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+  .guesses { display: grid; grid-template-columns: 1fr 1.4fr; gap: 16px; margin-bottom: 20px; }
   .guess-label { color: var(--muted); font-size: 13px; }
   .guess { font-size: 24px; font-weight: 600; margin: 2px 0 0; min-height: 36px; }
   .conf { color: var(--muted); min-height: 22px; }
@@ -51,19 +58,28 @@
   .fill.top { background: var(--bar-top); }
   .pct { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
 
+  details { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 10px; font-size: 14px; }
+  summary { cursor: pointer; color: var(--muted); }
+  .breakdown { margin-top: 8px; }
+  .breakdown div { margin: 4px 0 0; }
+  .breakdown .parts { color: var(--muted); margin: 0 0 6px 12px; font-variant-numeric: tabular-nums; }
 </style>
 </head>
 <body>
 <main>
-  <h1>Doodle Region CNN</h1>
-  <p class="sub">Draw a house, power outlet, bread, mailbox, bus, car, tree, cup, chair or face. As you draw, one model guesses what it is and another guesses which region you are from.</p>
+  <h1>Doodle Continent Guess</h1>
+  <p class="sub">Draw 6 doodles. After each one, the model combines everything you've drawn so far to guess which continent you're from.
+    It knows 10 kinds of things: house, power outlet, bread, mailbox, bus, car, tree, cup, chair and face.</p>
 
   <div class="grid">
     <div class="panel">
+      <p class="prompt" id="prompt"></p>
       <canvas id="pad" width="800" height="800"></canvas>
       <div class="buttons">
         <button id="undo">Undo</button>
         <button id="clear">Clear</button>
+        <button id="next" class="primary right" disabled>Next drawing</button>
+        <button id="again" class="primary right" hidden>Play again</button>
       </div>
     </div>
 
@@ -75,24 +91,33 @@
           <div class="conf" id="objConf"></div>
         </div>
         <div>
-          <div class="guess-label">Predicted region</div>
+          <div class="guess-label" id="guessLabel">Your continent</div>
           <div class="guess" id="guess">–</div>
           <div class="conf" id="conf">Start drawing.</div>
         </div>
       </div>
       <div class="bars" id="bars"></div>
+      <details>
+        <summary>Show all region percentages</summary>
+        <div class="breakdown" id="breakdown"></div>
+      </details>
     </div>
   </div>
 </main>
 
 <script>
+const ROUND = 6;   // drawings per round
 const pad = document.getElementById("pad");
 const ctx = pad.getContext("2d");
-const strokes = [];   // [[xs, ys], ...]
-let current = null;
-let regions = [];
+const strokes = [];   // [[xs, ys], ...] of the current drawing
+let current = null;   // stroke being drawn
+let info = null;      // regions, continents, share, objects (from the server)
+let done = [];        // region probabilities of the finished drawings
+let currentProbs = null;  // region probabilities of the drawing on the canvas
+let finished = false;
 
-function pct(x) { return (x * 100).toFixed(1) + "%"; }
+const $ = id => document.getElementById(id);
+function pct(x, digits = 0) { return (x * 100).toFixed(digits) + "%"; }
 
 // ---- drawing ----
 function redraw() {
@@ -113,6 +138,7 @@ function point(e) {
 }
 
 pad.addEventListener("pointerdown", e => {
+  if (finished || !info) return;
   pad.setPointerCapture(e.pointerId);
   const [x, y] = point(e);
   current = [[x], [y]];
@@ -136,8 +162,41 @@ function endStroke() {
 pad.addEventListener("pointerup", endStroke);
 pad.addEventListener("pointercancel", endStroke);
 
-document.getElementById("undo").onclick = () => { strokes.pop(); redraw(); predict(); };
-document.getElementById("clear").onclick = () => { strokes.length = 0; redraw(); predict(); };
+$("undo").onclick = () => { strokes.pop(); redraw(); predict(); };
+$("clear").onclick = () => { strokes.length = 0; redraw(); predict(); };
+
+// ---- the round ----
+function startRound() {
+  done = [];
+  finished = false;
+  strokes.length = 0; current = null; currentProbs = null;
+  requestId++;
+  showObject(null);
+  redraw();
+  pad.classList.remove("off");
+  $("undo").hidden = $("clear").hidden = $("next").hidden = false;
+  $("again").hidden = true;
+  update();
+}
+
+$("next").onclick = async () => {
+  if (!strokes.length) return;
+  const r = await request(strokes);   // final prediction for this drawing
+  if (!r) return;
+  requestId++;                        // ignore any older prediction still on its way
+  done.push(r.probs);
+  strokes.length = 0; currentProbs = null;
+  showObject(null);
+  redraw();
+  if (done.length === ROUND) {
+    finished = true;
+    pad.classList.add("off");
+    $("undo").hidden = $("clear").hidden = $("next").hidden = true;
+    $("again").hidden = false;
+  }
+  update();
+};
+$("again").onclick = startRound;
 
 // ---- prediction (updates while drawing, at most every 150 ms) ----
 let timer = null;
@@ -146,57 +205,94 @@ function schedulePredict() {
   timer = setTimeout(() => { timer = null; predict(); }, 150);
 }
 
+async function request(drawing) {
+  const res = await fetch("/predict", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ strokes: drawing }),
+  });
+  return res.ok ? res.json() : null;
+}
+
 let requestId = 0;
 async function predict() {
   const all = strokes.concat(current ? [current] : []);
   const id = ++requestId;
-  if (!all.length) { show(null); showObject(null); return; }
-  const res = await fetch("/predict", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ strokes: all }),
-  });
-  if (!res.ok || id !== requestId) return;
-  const r = await res.json();
-  show(r.probs);
+  if (!all.length) { currentProbs = null; showObject(null); update(); return; }
+  const r = await request(all);
+  if (!r || id !== requestId) return;
+  currentProbs = r.probs;
   showObject(r);
+  update();
+}
+
+// ---- combining drawings and adding regions up into continents ----
+function combine(list) {
+  // multiply the drawings' region probabilities (add the logs), then rescale to 100%
+  const logp = info.regions.map(() => 0);
+  for (const p of list) p.forEach((v, i) => { logp[i] += Math.log(v + 1e-9); });
+  const m = Math.max(...logp);
+  const e = logp.map(v => Math.exp(v - m));
+  const total = e.reduce((a, b) => a + b, 0);
+  return e.map(v => v / total);
+}
+
+function continentsOf(regionProbs) {
+  // a continent's probability = the sum of its regions' probabilities
+  return Object.entries(info.continents).map(([name, regs]) => ({
+    name,
+    p: regs.reduce((sum, r) => sum + regionProbs[info.regions.indexOf(r)], 0),
+    parts: regs.map(r => ({ name: r, p: regionProbs[info.regions.indexOf(r)] })),
+  }));
+}
+
+function update() {
+  // which drawing of the round this is
+  $("prompt").textContent = finished
+    ? "Round finished. Here's the final guess."
+    : `Drawing ${done.length + 1} of ${ROUND}`;
+  $("next").disabled = !strokes.length;
+  $("next").textContent = done.length === ROUND - 1 ? "Finish" : "Next drawing";
+
+  // the finished drawings, plus the one on the canvas
+  const list = done.concat(currentProbs && strokes.length ? [currentProbs] : []);
+  const n = list.length;
+  $("guessLabel").textContent = finished ? `Final guess (${ROUND} drawings)`
+    : n ? `Your continent (from ${n} drawing${n > 1 ? "s" : ""})` : "Your continent";
+
+  const conts = n ? continentsOf(combine(list)) : continentsOf(info.regions.map(() => 0));
+  const top = n ? conts.reduce((a, b) => (b.p > a.p ? b : a)) : null;
+  $("guess").textContent = top ? top.name : "–";
+  $("conf").textContent = top
+    ? `${pct(top.p)} sure you're from ${top.name} (starting point ${pct(info.share[top.name])})`
+    : "Start drawing.";
+
+  $("bars").innerHTML = conts.map(c => `
+    <div>${c.name}</div>
+    <div class="track"><div class="fill${c === top ? " top" : ""}" style="width:${c.p * 100}%"></div></div>
+    <div class="pct">${n ? pct(c.p) : ""}</div>`).join("");
+
+  $("breakdown").innerHTML = n
+    ? conts.map(c => `
+        <div><b>${c.name} ${pct(c.p, 1)}</b></div>
+        <div class="parts">= ${c.parts.map(r => `${r.name} ${pct(r.p, 1)}`).join(" + ")}</div>`).join("")
+    : "<div class=\"parts\">Start drawing.</div>";
 }
 
 function showObject(r) {
-  if (!r) {
-    document.getElementById("objGuess").textContent = "–";
-    document.getElementById("objConf").textContent = "";
-    return;
-  }
+  if (!r) { $("objGuess").textContent = "–"; $("objConf").textContent = ""; return; }
   const p = r.object_probs;
-  const top = p.indexOf(Math.max(...p));
-  const name = r.objects[top];
-  document.getElementById("objGuess").textContent = name[0].toUpperCase() + name.slice(1);
-  document.getElementById("objConf").textContent = pct(p[top]) + " confident";
+  const i = p.indexOf(Math.max(...p));
+  const name = r.objects[i];
+  $("objGuess").textContent = name[0].toUpperCase() + name.slice(1);
+  $("objConf").textContent = pct(p[i], 1) + " confident";
 }
 
-function show(probs) {
-  const bars = document.getElementById("bars");
-  bars.innerHTML = "";
-  const top = probs ? probs.indexOf(Math.max(...probs)) : -1;
-  document.getElementById("guess").textContent = probs ? regions[top] : "–";
-  document.getElementById("conf").textContent = probs ? pct(probs[top]) + " confident" : (regions.length ? "Start drawing." : "");
-  regions.forEach((name, i) => {
-    const p = probs ? probs[i] : 0;
-    bars.insertAdjacentHTML("beforeend",
-      `<div>${name}</div>
-       <div class="track"><div class="fill${i === top ? " top" : ""}" style="width:${p * 100}%"></div></div>
-       <div class="pct">${probs ? pct(p) : ""}</div>`);
-  });
-}
-
-// ---- region names for the bars ----
-async function loadRegions() {
-  const m = await (await fetch("/metrics")).json();
-  regions = m.regions;
-  show(null);
-}
-loadRegions();
+// ---- names from the server, then start ----
+(async () => {
+  info = await (await fetch("/metrics")).json();
+  startRound();
+})();
 </script>
 </body>
 </html>
