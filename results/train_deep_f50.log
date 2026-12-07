@@ -9,44 +9,49 @@ tree                2000      2000      2000      2000      2000      1489      
 cup                 2000      2000      2000      2000      2000      1313      2000      2000      2000   1313
 chair               2000      2000      2000      2000      2000      1909      2000      2000      2000   1909
 face                2000      2000      2000      2000      2000      1499      2000      2000      2000   1499
+snowman             2000      2000      2000      2000      2000      2000      2000      2000      2000   2000
+sun                 2000      2000      2000      2000      2000      1351      2000      2000      2000   1351
+hat                 2000      2000      2000      2000      2000      2000      2000      2000      2000   2000
+bicycle             2000      2000      2000      2000      2000      1145      2000      2000      2000   1145
+teapot              2000      2000      2000      2000      2000      1194      2000      2000      2000   1194
 Strokes match images.npy (checked 200 drawings)
-Saved data/images_f50.npy (122,760 drawings at 50%)
+Saved data/images_f50.npy (191,970 drawings at 50%)
 model=deep  data=f50  device=mps  params=454,025
 Epoch: 1
-Training loss: 2.1933  Training accuracy: 12.36 %
-Validation loss: 2.1834  Validation accuracy: 13.35 %
+Training loss: 2.1947  Training accuracy: 11.86 %
+Validation loss: 2.1872  Validation accuracy: 12.97 %
 Epoch: 2
-Training loss: 2.1828  Training accuracy: 13.62 %
-Validation loss: 2.1717  Validation accuracy: 14.71 %
+Training loss: 2.1883  Training accuracy: 12.99 %
+Validation loss: 2.1831  Validation accuracy: 13.56 %
 Epoch: 3
-Training loss: 2.1733  Training accuracy: 14.41 %
-Validation loss: 2.1664  Validation accuracy: 14.92 %
+Training loss: 2.1835  Training accuracy: 13.59 %
+Validation loss: 2.1797  Validation accuracy: 14.19 %
 Epoch: 4
-Training loss: 2.1646  Training accuracy: 15.26 %
-Validation loss: 2.1594  Validation accuracy: 15.03 %
+Training loss: 2.1785  Training accuracy: 13.92 %
+Validation loss: 2.1773  Validation accuracy: 14.06 %
 Epoch: 5
-Training loss: 2.1553  Training accuracy: 15.83 %
-Validation loss: 2.1579  Validation accuracy: 15.63 %
+Training loss: 2.1736  Training accuracy: 14.19 %
+Validation loss: 2.1737  Validation accuracy: 14.23 %
 Epoch: 6
-Training loss: 2.1435  Training accuracy: 16.42 %
-Validation loss: 2.1561  Validation accuracy: 16.2 %
+Training loss: 2.1677  Training accuracy: 14.82 %
+Validation loss: 2.1732  Validation accuracy: 14.91 %
 Epoch: 7
-Training loss: 2.1324  Training accuracy: 17.23 %
-Validation loss: 2.1558  Validation accuracy: 16.46 %
+Training loss: 2.1624  Training accuracy: 15.1 %
+Validation loss: 2.1689  Validation accuracy: 15.1 %
 Epoch: 8
-Training loss: 2.1162  Training accuracy: 18.2 %
-Validation loss: 2.1593  Validation accuracy: 16.34 %
+Training loss: 2.1552  Training accuracy: 15.6 %
+Validation loss: 2.1692  Validation accuracy: 15.07 %
 Epoch: 9
-Training loss: 2.0985  Training accuracy: 18.96 %
-Validation loss: 2.1713  Validation accuracy: 16.31 %
+Training loss: 2.1458  Training accuracy: 16.21 %
+Validation loss: 2.1728  Validation accuracy: 15.58 %
 Epoch: 10
-Training loss: 2.0769  Training accuracy: 19.85 %
-Validation loss: 2.1826  Validation accuracy: 16.21 %
+Training loss: 2.1364  Training accuracy: 16.6 %
+Validation loss: 2.1731  Validation accuracy: 15.12 %
 Early stopping
-Highest validation accuracy: 16.46 %
+Highest validation accuracy: 15.58 %
 | Trained on | 25% | 50% | 75% | 100% |
 |---|---|---|---|---|
-| 25% only | **15.4%** (41.1%) | 14.0% (38.7%) | 12.9% (37.3%) | 12.9% (36.8%) |
-| 50% only | 13.8% (38.3%) | **16.3%** (42.6%) | 16.2% (42.0%) | 15.0% (40.3%) |
-| 100% only (complete) | 12.1% (35.9%) | 13.7% (38.4%) | 15.0% (41.6%) | **17.0%** (44.3%) |
-| mixed 25/50/75/100% | 14.1% (38.8%) | 15.8% (40.8%) | 16.1% (42.1%) | 15.7% (41.5%) |
+| 25% only | **16.0%** (41.4%) | 14.2% (38.5%) | 12.9% (36.5%) | 11.8% (34.7%) |
+| 50% only | 13.3% (37.8%) | **15.2%** (40.6%) | 14.3% (39.0%) | 13.2% (37.7%) |
+| 100% only (complete) | 12.4% (35.5%) | 13.4% (37.2%) | 15.4% (40.9%) | **17.1%** (43.7%) |
+| mixed 25/50/75/100% | 13.3% (37.4%) | 14.3% (38.7%) | 14.9% (39.4%) | 15.1% (40.3%) |

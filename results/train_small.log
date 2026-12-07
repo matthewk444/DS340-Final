@@ -1,21 +1,24 @@
-model=small  target=region  device=mps  params=3,705,865
+model=small  target=region  data=complete  device=mps  params=3,705,865
 Epoch: 1
-Training loss: 2.1942  Training accuracy: 12.53 %
-Validation loss: 2.1875  Validation accuracy: 13.44 %
+Training loss: 2.1954  Training accuracy: 12.47 %
+Validation loss: 2.1862  Validation accuracy: 13.75 %
 Epoch: 2
-Training loss: 2.181  Training accuracy: 14.36 %
-Validation loss: 2.1762  Validation accuracy: 14.79 %
+Training loss: 2.1833  Training accuracy: 13.57 %
+Validation loss: 2.1788  Validation accuracy: 14.17 %
 Epoch: 3
-Training loss: 2.1678  Training accuracy: 15.41 %
-Validation loss: 2.1721  Validation accuracy: 15.39 %
+Training loss: 2.1729  Training accuracy: 14.76 %
+Validation loss: 2.1758  Validation accuracy: 14.47 %
 Epoch: 4
-Training loss: 2.143  Training accuracy: 17.2 %
-Validation loss: 2.1726  Validation accuracy: 15.22 %
+Training loss: 2.1574  Training accuracy: 15.82 %
+Validation loss: 2.1739  Validation accuracy: 14.84 %
 Epoch: 5
-Training loss: 2.1099  Training accuracy: 19.02 %
-Validation loss: 2.1809  Validation accuracy: 15.22 %
+Training loss: 2.1349  Training accuracy: 17.23 %
+Validation loss: 2.1779  Validation accuracy: 14.73 %
 Epoch: 6
-Training loss: 2.0629  Training accuracy: 20.99 %
-Validation loss: 2.2033  Validation accuracy: 14.48 %
+Training loss: 2.1046  Training accuracy: 18.64 %
+Validation loss: 2.1888  Validation accuracy: 14.53 %
+Epoch: 7
+Training loss: 2.0743  Training accuracy: 19.8 %
+Validation loss: 2.2031  Validation accuracy: 14.44 %
 Early stopping
-Highest validation accuracy: 15.39 %
+Highest validation accuracy: 14.84 %

@@ -1,46 +1,51 @@
 # Results (Part 2: CNNs on complete drawings)
 
-Test set: 12,276 drawings not seen in training, balanced over 9 regions (chance = 11.1%).
+Test set: 19,197 drawings not seen in training, balanced over 9 regions (chance = 11.1%).
 
 | Method | Region accuracy | Top-3 |
 |---|---|---|
 | Always guess most common region | 11.1% | |
-| Logistic regression (28x28 pixels) | 13.7% | |
-| small CNN | 15.5% | 41.0% |
-| deep CNN | 17.0% | 44.3% |
+| Logistic regression (28x28 pixels) | 12.6% | |
+| small CNN | 15.1% | 40.6% |
+| deep CNN | 17.1% | 43.7% |
 
 ## CNN accuracy by true region
 
 | Region | small CNN | deep CNN |
 |---|---|---|
-| North America | 17.1% | 37.9% |
-| Latin America | 8.7% | 5.7% |
-| Western Europe | 5.6% | 0.3% |
-| Eastern Europe | 28.8% | 28.7% |
-| Middle East & Africa | 4.6% | 6.1% |
-| South Asia | 26.0% | 32.3% |
-| East Asia | 41.1% | 34.2% |
-| Southeast Asia | 1.8% | 1.5% |
-| Oceania | 5.9% | 5.8% |
+| North America | 16.4% | 29.6% |
+| Latin America | 3.9% | 2.1% |
+| Western Europe | 10.0% | 1.5% |
+| Eastern Europe | 26.4% | 30.8% |
+| Middle East & Africa | 5.2% | 5.9% |
+| South Asia | 32.1% | 31.4% |
+| East Asia | 31.2% | 39.7% |
+| Southeast Asia | 5.6% | 1.7% |
+| Oceania | 5.5% | 11.6% |
 
 ## CNN accuracy by object
 
 | Object | small CNN | deep CNN |
 |---|---|---|
-| power outlet | 18.8% | 20.9% |
-| tree | 15.4% | 19.5% |
-| chair | 17.7% | 17.7% |
-| cup | 15.2% | 17.5% |
-| car | 15.0% | 16.6% |
-| house | 15.7% | 16.4% |
-| face | 13.0% | 15.6% |
-| bread | 15.2% | 15.6% |
-| bus | 15.5% | 15.0% |
-| mailbox | 13.1% | 14.4% |
+| power outlet | 16.6% | 22.5% |
+| snowman | 19.1% | 21.6% |
+| mailbox | 15.1% | 18.4% |
+| tree | 14.8% | 18.3% |
+| house | 15.9% | 17.9% |
+| chair | 18.3% | 17.7% |
+| car | 13.7% | 17.3% |
+| face | 12.5% | 17.3% |
+| sun | 13.9% | 16.4% |
+| bread | 15.8% | 16.2% |
+| teapot | 14.2% | 15.7% |
+| hat | 14.0% | 15.5% |
+| bus | 13.2% | 14.8% |
+| cup | 15.5% | 14.1% |
+| bicycle | 13.4% | 13.0% |
 
 
 ## Object recognition (small CNN, what is drawn)
 
-Test accuracy: **93.0%** over 10 objects (chance = 10%).
+Test accuracy: **92.6%** over 15 objects (chance = 7%).
 
 Confusion matrix (deep CNN): `confusion_matrix.png`. Example drawings: `samples.png`.
