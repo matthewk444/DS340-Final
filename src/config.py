@@ -17,6 +17,7 @@ def model_path(name, target="region", data="complete"):
 CATEGORIES = [
     "house", "power outlet", "bread", "mailbox", "bus",
     "car", "tree", "cup", "chair", "face",
+    "snowman", "sun", "hat", "bicycle", "teapot",
 ]
 
 PER_REGION = 2000   # drawings kept per (object, region)
