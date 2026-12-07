@@ -1,0 +1,214 @@
+{
+  "one_doodle": {
+    "1 channel": {
+      "accuracy": 0.16951775822743564,
+      "top3": 0.443385467579016,
+      "per_region": {
+        "North America": 0.37920937042459735,
+        "Latin America": 0.05718475073313783,
+        "Western Europe": 0.002932551319648094,
+        "Eastern Europe": 0.2873900293255132,
+        "Middle East & Africa": 0.06098457016899339,
+        "South Asia": 0.3225806451612903,
+        "East Asia": 0.34212454212454213,
+        "Southeast Asia": 0.01466275659824047,
+        "Oceania": 0.05791788856304985
+      },
+      "per_object": {
+        "house": 0.1640706126687435,
+        "power outlet": 0.2086864406779661,
+        "bread": 0.15605095541401273,
+        "mailbox": 0.1435523114355231,
+        "bus": 0.15020026702269693,
+        "car": 0.1662269129287599,
+        "tree": 0.19463087248322147,
+        "cup": 0.17527519051651144,
+        "chair": 0.17742873763816172,
+        "face": 0.1562962962962963
+      }
+    },
+    "3 channels": {
+      "accuracy": 0.19762137504072988,
+      "top3": 0.47841316389703487,
+      "per_region": {
+        "North America": 0.3535871156661786,
+        "Latin America": 0.12243401759530792,
+        "Western Europe": 0.04472140762463343,
+        "Eastern Europe": 0.2602639296187683,
+        "Middle East & Africa": 0.24981631153563555,
+        "South Asia": 0.21114369501466276,
+        "East Asia": 0.4805860805860806,
+        "Southeast Asia": 0.024926686217008796,
+        "Oceania": 0.030791788856304986
+      },
+      "per_object": {
+        "house": 0.22741433021806853,
+        "power outlet": 0.24258474576271186,
+        "bread": 0.18683651804670912,
+        "mailbox": 0.17396593673965938,
+        "bus": 0.18691588785046728,
+        "car": 0.19129287598944592,
+        "tree": 0.2162565249813572,
+        "cup": 0.17781541066892464,
+        "chair": 0.2024432809773124,
+        "face": 0.17851851851851852
+      }
+    }
+  },
+  "multi_doodle": {
+    "1 channel (ink)": [
+      {
+        "accuracy": 0.1655,
+        "top3": 0.43965
+      },
+      {
+        "accuracy": 0.2016,
+        "top3": 0.4906
+      },
+      {
+        "accuracy": 0.22645,
+        "top3": 0.5321
+      },
+      {
+        "accuracy": 0.2513,
+        "top3": 0.559
+      },
+      {
+        "accuracy": 0.27505,
+        "top3": 0.58295
+      },
+      {
+        "accuracy": 0.28575,
+        "top3": 0.6053
+      }
+    ],
+    "3 channels (ink + order + direction)": [
+      {
+        "accuracy": 0.19905,
+        "top3": 0.4763
+      },
+      {
+        "accuracy": 0.23325,
+        "top3": 0.5376
+      },
+      {
+        "accuracy": 0.2671,
+        "top3": 0.5839
+      },
+      {
+        "accuracy": 0.2906,
+        "top3": 0.61575
+      },
+      {
+        "accuracy": 0.3091,
+        "top3": 0.6451
+      },
+      {
+        "accuracy": 0.3257,
+        "top3": 0.669
+      }
+    ]
+  },
+  "continent": {
+    "1 channel (ink)": {
+      "1": 0.3618,
+      "6": 0.46745
+    },
+    "3 channels (ink + order + direction)": {
+      "1": 0.3859,
+      "6": 0.51885
+    }
+  },
+  "partial": {
+    "1 channel (ink)": [
+      0.1205604431410883,
+      0.13685239491691104,
+      0.14988595633756924,
+      0.16951775822743564
+    ],
+    "3 channels (ink + order + direction)": [
+      0.13147605083088953,
+      0.1591723688497882,
+      0.18304007820136853,
+      0.19762137504072988
+    ]
+  },
+  "circle_direction": {
+    "face": {
+      "North America": {
+        "n": 1464,
+        "clockwise": 0.12431693989071038
+      },
+      "Latin America": {
+        "n": 1393,
+        "clockwise": 0.14357501794687724
+      },
+      "Western Europe": {
+        "n": 1474,
+        "clockwise": 0.1078697421981004
+      },
+      "Eastern Europe": {
+        "n": 1446,
+        "clockwise": 0.1313969571230982
+      },
+      "Middle East & Africa": {
+        "n": 1536,
+        "clockwise": 0.267578125
+      },
+      "South Asia": {
+        "n": 1072,
+        "clockwise": 0.13992537313432835
+      },
+      "East Asia": {
+        "n": 1388,
+        "clockwise": 0.35086455331412103
+      },
+      "Southeast Asia": {
+        "n": 1263,
+        "clockwise": 0.16785431512272367
+      },
+      "Oceania": {
+        "n": 1459,
+        "clockwise": 0.13776559287183002
+      }
+    },
+    "cup": {
+      "North America": {
+        "n": 933,
+        "clockwise": 0.2315112540192926
+      },
+      "Latin America": {
+        "n": 904,
+        "clockwise": 0.19690265486725664
+      },
+      "Western Europe": {
+        "n": 869,
+        "clockwise": 0.22324510932105868
+      },
+      "Eastern Europe": {
+        "n": 855,
+        "clockwise": 0.17777777777777778
+      },
+      "Middle East & Africa": {
+        "n": 910,
+        "clockwise": 0.3648351648351648
+      },
+      "South Asia": {
+        "n": 535,
+        "clockwise": 0.3252336448598131
+      },
+      "East Asia": {
+        "n": 940,
+        "clockwise": 0.3202127659574468
+      },
+      "Southeast Asia": {
+        "n": 901,
+        "clockwise": 0.2619311875693674
+      },
+      "Oceania": {
+        "n": 866,
+        "clockwise": 0.19399538106235567
+      }
+    }
+  }
+}

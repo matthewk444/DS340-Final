@@ -48,6 +48,8 @@ continents are the game's output (experiments 6–7).
 .venv/bin/python -m src.multi_doodle                   # several doodles per person (~30 s) -> MULTI_DOODLE.md
 .venv/bin/python -m src.multi_doodle_regions           # the same, by region, 1 vs 6 doodles -> MULTI_DOODLE_REGIONS.md
 .venv/bin/python -m src.continents                     # continent confidence + calibration -> CONTINENTS.md
+.venv/bin/python -m src.train_3ch                      # 3-channel images (ink+order+direction) + deep CNN (~15 min)
+.venv/bin/python -m src.evaluate_3ch                   # 1 vs 3 channels -> THREE_CHANNEL.md, three_channel.png
 .venv/bin/python -m uvicorn app.server:app --port 8340  # drawing UI at http://localhost:8340
 ```
 
@@ -131,6 +133,23 @@ Continent confidence (`src/continents.py`, `results/CONTINENTS.md`): continent p
 of its regions (Asia, Europe, Americas, Middle East & Africa, Oceania; starting points 33/22/22/11/11%).
 Continent accuracy 1 → 10 doodles: deep 36 → 52%, ResNet 39 → 64%. Calibration is good (said 75%
 → right 75%), so "x% sure this person is Asian" is honest. No temperature scaling (Matthew: skip).
+
+3-channel input (Dec 7, `src/render.py` `render3`, `src/train_3ch.py`, `src/evaluate_3ch.py`,
+`results/THREE_CHANNEL.md`, `three_channel.png`): channels = ink, drawing order (early dim, late
+bright), stroke direction (each stroke dim → bright), so the CNN can see e.g. which way a circle
+is drawn. Same DeepCNN (`in_channels=3`) and settings; `data/images3.npy` is 1.5 GB.
+Idea taken from Matthew's other repo `~/DS340-Final-Project` (its numbers are not ours).
+
+| Deep CNN | 1 doodle | top-3 | 6 doodles | top-3 (6) | continent, 6 doodles |
+|---|---|---|---|---|---|
+| 1 channel (`cnn_deep.pt`) | 17.0% | 44.3% | 28.6% | 60.5% | 46.7% |
+| 3 channels (`cnn_deep_3ch.pt`) | **19.8%** | **47.8%** | **32.6%** | **66.9%** | **51.9%** |
+
+- Better on every object and at every drawing stage (25% → 100%: 13.1 / 15.9 / 18.3 / 19.8%).
+- Big region shifts: Middle East & Africa 6 → 25%, East Asia 34 → 48%; South Asia 32 → 21%.
+- In the raw strokes, 35% of East Asian face outlines are drawn clockwise vs. 11–14% in
+  North America / Europe (Middle East & Africa 27%): the habit is real in our data.
+- Not yet: app still uses `cnn_deep.pt`; mixed / 25–75% / ResNet models are still 1-channel.
 
 ### Not done yet
 - Per-object vs. combined training (proposal Part 3, last item).

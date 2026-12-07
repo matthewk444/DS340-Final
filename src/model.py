@@ -44,10 +44,11 @@ class SmallCNN(nn.Module):
 
 
 class DeepCNN(nn.Module):
-    def __init__(self, n_classes=len(REGIONS)):
+    def __init__(self, n_classes=len(REGIONS), in_channels=1):
         super().__init__()
+        # in_channels: 1 for the grayscale image (render), 3 for ink + order + direction (render3)
         # Four conv layers, doubling the number of feature maps each time
-        self.conv1 = nn.Conv2d(1, 32, kernel_size=3)
+        self.conv1 = nn.Conv2d(in_channels, 32, kernel_size=3)
         self.conv2 = nn.Conv2d(32, 64, kernel_size=3)
         self.conv3 = nn.Conv2d(64, 128, kernel_size=3)
         self.conv4 = nn.Conv2d(128, 256, kernel_size=3)
