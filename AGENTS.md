@@ -13,7 +13,7 @@ probabilities up into 5 continents (`src/continents.py`). A round is 6 drawings 
 (no "draw a X" prompts), combined by multiplying region probabilities; a dropdown shows how
 each continent's percentage adds up from its regions. A world map (`app/map.svg`, built once by
 `app/make_map.py` from Natural Earth, countries grouped by `src/regions.py`) colors only the top
-continent, its regions in heat colors by probability (light yellow → dark red; Matthew asked for color here), with a pin on the most likely region. Experiments stay at region level;
+continent, its regions in colors by probability (peach → pink → lavender → deep plum, matching the glass UI; Matthew asked for color here), with a pin on the most likely region. Experiments stay at region level;
 continents are the game's output (experiments 6–7).
 
 ## Working conventions

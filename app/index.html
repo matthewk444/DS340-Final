@@ -337,8 +337,8 @@ function update() {
 }
 
 // ---- the map: only the top continent is colored, like a heat map of its regions ----
-// from least to most likely: light yellow -> orange -> red -> dark red
-const HEAT = [[254, 240, 160], [253, 174, 60], [227, 74, 51], [150, 20, 30]];
+// from least to most likely, in the page's sunset colors: peach -> pink -> lavender -> deep plum
+const HEAT = [[251, 227, 214], [240, 169, 180], [169, 155, 224], [92, 74, 140]];
 function shade(t) {
   const x = t * (HEAT.length - 1);
   const i = Math.min(Math.floor(x), HEAT.length - 2), f = x - i;
