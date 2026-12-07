@@ -18,8 +18,7 @@ continents are the game's output (experiments 6–7).
 
 ## Working conventions
 
-- **Keep it simple.** Don't overbuild. UI must stay plain and neutral (white/gray, system
-  font, no mascots, gradients, emoji or "AI slop" styling).
+- **Keep it simple.** Don't overbuild.
 - **Plan first, wait for Matthew's OK** before building or training anything new.
 - **Code style matches the class (HW2):** plain `nn.Conv2d` / `MaxPool2d` / `Linear` layers,
   DataLoaders, Adam + cross-entropy, early stopping on validation loss (patience 3), loss plots.
