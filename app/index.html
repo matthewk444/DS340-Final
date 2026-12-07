@@ -9,8 +9,6 @@
     --text: #1c1f2e;
     --muted: #5d5a6e;
     --navy: #1c1f2e;
-    --glass: rgba(255, 255, 255, 0.58);
-    --glass-line: rgba(255, 255, 255, 0.7);
   }
   * { box-sizing: border-box; }
   html { min-height: 100%; }
@@ -74,9 +72,8 @@
   .buttons .right { margin-left: auto; }
   button {
     font: inherit; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
-    padding: 7px 16px; border: 1px solid rgba(28, 31, 46, 0.35); border-radius: 999px;
+    padding: 7px 16px; border: 1px solid rgba(255, 255, 255, 0.75); border-radius: 999px;
     background: rgba(255, 255, 255, 0.25); color: var(--text); cursor: pointer;
-    border-color: rgba(255, 255, 255, 0.75);
     backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 2px 8px rgba(28, 31, 46, 0.08);
   }
@@ -371,7 +368,6 @@ function showObject(r) {
 (async () => {
   info = await (await fetch("/metrics")).json();
   $("map").innerHTML = await (await fetch("/map.svg")).text();
-  const pin = $("pin").querySelector("path"); if (pin) pin.setAttribute("fill", "#1c1f2e");
   startRound();
 })();
 </script>

@@ -83,7 +83,7 @@ def main():
         lines.append("</g>")
     # the pin: a map marker with its tip at (0, 0); the page moves it to the top region
     lines.append('<g id="pin" style="display:none"><path d="M0,0C-6,-13 -16,-20 -16,-31A16,16 0 1,1 16,-31'
-                 'C16,-20 6,-13 0,0Z" fill="#1f1f1f" stroke-width="2"/><circle cy="-31" r="6" fill="#fff"/></g>')
+                 'C16,-20 6,-13 0,0Z" fill="#1c1f2e" stroke-width="2"/><circle cy="-31" r="6" fill="#fff"/></g>')
     lines.append("</svg>")
     OUT.write_text("\n".join(lines) + "\n")
     print(f"wrote {OUT} ({OUT.stat().st_size / 1000:.0f} kB)")
